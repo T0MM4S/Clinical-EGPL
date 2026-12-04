@@ -1,0 +1,8 @@
+{
+  "name": "insider_breach",
+  "title": "An insider pulls alerts they should not see",
+  "description": "The same fall alert exists in the system. Later one nurse browses rooms on other wards and pulls 30 alerts in 150 seconds. Two Sigma rules catch it.",
+  "ground_truth_fall": true,
+  "fps": 10,
+  "data_source": "synthetic_pose_fixture"
+}

@@ -1,0 +1,542 @@
+{
+  "stage": "extract",
+  "scenario": "clean_catch",
+  "data_source": "synthetic_pose_fixture",
+  "n_frames": 44,
+  "n_landmarks_per_frame": 33,
+  "fps": 10.0,
+  "duration_s": 4.4,
+  "mean_visibility": 0.95,
+  "raw_frames_persisted": 0,
+  "privacy_note": "Only landmark coordinates are kept. Every video frame is discarded right after pose extraction; no image is ever written.",
+  "frames": [
+    {
+      "frame_idx": 0,
+      "hip": {
+        "x": 0.4,
+        "y": 0.55
+      },
+      "shoulder": {
+        "x": 0.4,
+        "y": 0.25
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 1,
+      "hip": {
+        "x": 0.4,
+        "y": 0.55
+      },
+      "shoulder": {
+        "x": 0.4,
+        "y": 0.25
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 2,
+      "hip": {
+        "x": 0.4,
+        "y": 0.55
+      },
+      "shoulder": {
+        "x": 0.4,
+        "y": 0.25
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 3,
+      "hip": {
+        "x": 0.4,
+        "y": 0.55
+      },
+      "shoulder": {
+        "x": 0.4,
+        "y": 0.25
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 4,
+      "hip": {
+        "x": 0.4,
+        "y": 0.55
+      },
+      "shoulder": {
+        "x": 0.4,
+        "y": 0.25
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 5,
+      "hip": {
+        "x": 0.4,
+        "y": 0.55
+      },
+      "shoulder": {
+        "x": 0.4,
+        "y": 0.25
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 6,
+      "hip": {
+        "x": 0.4,
+        "y": 0.55
+      },
+      "shoulder": {
+        "x": 0.4,
+        "y": 0.25
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 7,
+      "hip": {
+        "x": 0.4,
+        "y": 0.55
+      },
+      "shoulder": {
+        "x": 0.4,
+        "y": 0.25
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 8,
+      "hip": {
+        "x": 0.4,
+        "y": 0.55
+      },
+      "shoulder": {
+        "x": 0.4,
+        "y": 0.25
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 9,
+      "hip": {
+        "x": 0.4,
+        "y": 0.55
+      },
+      "shoulder": {
+        "x": 0.4,
+        "y": 0.25
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 10,
+      "hip": {
+        "x": 0.4,
+        "y": 0.625
+      },
+      "shoulder": {
+        "x": 0.5148,
+        "y": 0.3478
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 11,
+      "hip": {
+        "x": 0.4,
+        "y": 0.7
+      },
+      "shoulder": {
+        "x": 0.6121,
+        "y": 0.4879
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 12,
+      "hip": {
+        "x": 0.4,
+        "y": 0.775
+      },
+      "shoulder": {
+        "x": 0.6772,
+        "y": 0.6602
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 13,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 14,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 15,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 16,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 17,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 18,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 19,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 20,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 21,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 22,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 23,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 24,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 25,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 26,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 27,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 28,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 29,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 30,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 31,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 32,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 33,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 34,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 35,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 36,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 37,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 38,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 39,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 40,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 41,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 42,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    },
+    {
+      "frame_idx": 43,
+      "hip": {
+        "x": 0.4,
+        "y": 0.85
+      },
+      "shoulder": {
+        "x": 0.7,
+        "y": 0.85
+      },
+      "visibility": 0.95
+    }
+  ]
+}

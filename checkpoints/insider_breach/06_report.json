@@ -1,0 +1,28 @@
+{
+  "stage": "report",
+  "scenario": "insider_breach",
+  "title": "An insider pulls alerts they should not see",
+  "description": "The same fall alert exists in the system. Later one nurse browses rooms on other wards and pulls 30 alerts in 150 seconds. Two Sigma rules catch it.",
+  "headline": "Fall flagged at 2.2 s; 36 security rule matches (Off-Ward Access To Patient Monitoring Data x35, Bulk Alert Pull By One Account x1).",
+  "summary": {
+    "fall_decision": "fall",
+    "ground_truth_fall": true,
+    "access_events": 200,
+    "security_verdict": "alert",
+    "security_matches": 36,
+    "raw_frames_persisted": 0
+  },
+  "caveats": [
+    "All data is synthetic: stick-figure pose fixtures and fabricated access logs. Nothing here was measured on real people, real video or real patients.",
+    "Each scenario evaluates one clip. That illustrates the pipeline stage; it is not a detector accuracy claim.",
+    "false_alarms_per_hour is false alarms per hour of the footage supplied. It is not a clinical per-patient-day rate.",
+    "The Sigma rules are tested on logs this lab generated itself. That shows the rule logic works, not real-world coverage.",
+    "The bulk-pull rule counts only view_alert events, so a bulk pull of view_pose data would not be caught.",
+    "This is a demonstration of method, not an assessment of any company's systems."
+  ],
+  "reproduce": [
+    "pip install -r requirements.txt",
+    "pytest -v",
+    "python -m src.report"
+  ]
+}

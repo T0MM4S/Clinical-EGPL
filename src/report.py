@@ -1,0 +1,227 @@
+"""Stage 6 (report): run the real pipeline on a scenario and export one JSON checkpoint per stage.
+
+    python -m src.report [scenario ...] [--out DIR]     # default: all three, into ./checkpoints
+
+Writes <out>/<scenario>/01_extract.json ... 06_report.json. Every number comes from calling
+the real stages (classify_fall, evaluate_run, run_sigma_rules); this module only reads,
+calls and serialises. All scenario inputs are fabricated (see scenarios/build_scenarios.py).
+"""
+import argparse
+import json
+from collections import Counter
+from pathlib import Path
+
+import pandas as pd
+from sigma.collection import SigmaCollection
+from sigma.correlations import SigmaCorrelationRule
+
+from src import classify as classify_mod
+from src.classify import classify_fall
+from src.detect import run_sigma_rules
+from src.evaluate import EXPERIMENT_NAME, evaluate_run
+
+ROOT = Path(__file__).resolve().parent.parent
+SCENARIOS = ("clean_catch", "adl_near_miss", "insider_breach")
+DEFAULT_SCENARIOS_DIR = ROOT / "scenarios"
+DEFAULT_RULES_DIR = ROOT / "detection-rules"
+
+CAVEATS = [
+    "All data is synthetic: stick-figure pose fixtures and fabricated access logs. Nothing here was "
+    "measured on real people, real video or real patients.",
+    "Each scenario evaluates one clip. That illustrates the pipeline stage; it is not a detector accuracy claim.",
+    "false_alarms_per_hour is false alarms per hour of the footage supplied. It is not a clinical "
+    "per-patient-day rate.",
+    "The Sigma rules are tested on logs this lab generated itself. That shows the rule logic works, "
+    "not real-world coverage.",
+    "The bulk-pull rule counts only view_alert events, so a bulk pull of view_pose data would not be caught.",
+    "This is a demonstration of method, not an assessment of any company's systems.",
+]
+
+
+def _write(path: Path, doc: dict) -> None:
+    path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+
+
+def _thresholds() -> dict:
+    names = ("MIN_VISIBILITY", "DROP_VELOCITY", "VELOCITY_SPAN_S", "HORIZONTAL_ANGLE_DEG",
+             "GROUND_TIME_S", "DROP_BEFORE_S", "DROP_AFTER_S")
+    return {n.lower(): getattr(classify_mod, n) for n in names}
+
+
+def _extract_doc(name, pose_csv: Path, fps: float, source: str) -> dict:
+    df = pd.read_csv(pose_csv)
+    keys = df[df["landmark_id"].isin([11, 12, 23, 24])]
+    hips = keys[keys["landmark_id"].isin([23, 24])].groupby("frame_idx")[["x", "y"]].mean()
+    shoulders = keys[keys["landmark_id"].isin([11, 12])].groupby("frame_idx")[["x", "y"]].mean()
+    vis = keys.groupby("frame_idx")["visibility"].mean()
+    frames = [
+        {
+            "frame_idx": int(i),
+            "hip": {"x": round(float(hips.loc[i, "x"]), 4), "y": round(float(hips.loc[i, "y"]), 4)},
+            "shoulder": {"x": round(float(shoulders.loc[i, "x"]), 4), "y": round(float(shoulders.loc[i, "y"]), 4)},
+            "visibility": round(float(vis.loc[i]), 4),
+        }
+        for i in sorted(hips.index.intersection(shoulders.index))
+    ]
+    n_frames = int(df["frame_idx"].nunique())
+    return {
+        "stage": "extract", "scenario": name, "data_source": source,
+        "n_frames": n_frames, "n_landmarks_per_frame": int(df.groupby("frame_idx").size().max()),
+        "fps": fps, "duration_s": n_frames / fps,
+        "mean_visibility": round(float(df["visibility"].mean()), 4),
+        "raw_frames_persisted": 0,
+        "privacy_note": "Only landmark coordinates are kept. Every video frame is discarded right after "
+                        "pose extraction; no image is ever written.",
+        "frames": frames,
+    }
+
+
+def _classify_doc(name, pose_csv: Path, fps: float):
+    results = classify_fall(str(pose_csv), fps)
+    fall_frames = [r for r in results if r["is_fall"]]
+    first = fall_frames[0] if fall_frames else None
+    doc = {
+        "stage": "classify", "scenario": name, "method": "rule-based (hip-drop velocity + torso lying time)",
+        "thresholds": _thresholds(),
+        "decision": "fall" if first else "no_fall",
+        "first_fall_frame": first["frame_idx"] if first else None,
+        "first_fall_time_s": first["timestamp_s"] if first else None,
+        "peak_score": max((r["score"] for r in results), default=0.0),
+        "frames": results,
+    }
+    return doc, bool(first)
+
+
+def _evaluate_doc(name, meta, predicted, duration_s, tracking_uri) -> dict:
+    gt = bool(meta["ground_truth_fall"])
+    params = {"scenario": name, "data_source": meta["data_source"], **_thresholds()}
+    result = evaluate_run({name: predicted}, {name: gt}, duration_s, name, params, tracking_uri=tracking_uri)
+    result.pop("mlflow_run_id", None)   # random per run; keeping it would break reproducible exports
+    result.update({
+        "stage": "evaluate", "scenario": name,
+        "ground_truth_fall": gt, "predicted_fall": predicted,
+        "mlflow_experiment": EXPERIMENT_NAME,
+        "caveat": "One synthetic clip. Rates that need both classes are null. This illustrates the "
+                  "evaluation stage; it is not a measured accuracy.",
+    })
+    return result
+
+
+def _read_log(path: Path) -> list:
+    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+
+
+def _audit_doc(name, events: list) -> dict:
+    stamps = sorted(e["timestamp"] for e in events)
+    return {
+        "stage": "audit", "scenario": name,
+        "n_events": len(events),
+        "by_action": dict(Counter(e["action"] for e in events)),
+        "n_actors": len({e["actor_id"] for e in events}),
+        "first_timestamp": stamps[0] if stamps else None,
+        "last_timestamp": stamps[-1] if stamps else None,
+        "raw_video_resources": sum("video" in e["resource"].lower() for e in events),
+        "hash_chain": "placeholder: prev_hash is null; SHA-256 chaining is Phase 2",
+        "events": events,
+    }
+
+
+def _detect_doc(name, log_path: Path, events: list, rules_dir: Path) -> dict:
+    by_id = {e["event_id"]: e for e in events}
+    matches = []
+    for m in run_sigma_rules(str(log_path), str(rules_dir)):
+        e = by_id[m["event_id"]]
+        matches.append({**m, "timestamp": e["timestamp"], "actor_id": e["actor_id"],
+                        "assigned_ward": e["assigned_ward"], "room_id": e["room_id"], "action": e["action"]})
+    rules = [
+        {
+            "title": r.title, "id": str(r.id),
+            "type": "correlation" if isinstance(r, SigmaCorrelationRule) else "detection",
+            "level": r.level.name.lower() if r.level else None,
+            "description": " ".join((r.description or "").split()),
+        }
+        for r in SigmaCollection.load_ruleset([rules_dir]).get_output_rules()
+    ]
+    return {
+        "stage": "detect", "scenario": name, "engine": "pySigma SigmaMatcher",
+        "rules": rules,
+        "n_matches": len(matches),
+        "matches_by_rule": dict(Counter(m["rule_title"] for m in matches)),
+        "verdict": "alert" if matches else "clear",
+        "matches": matches,
+    }
+
+
+def _report_doc(name, meta, classify_doc, evaluate_doc, audit_doc, detect_doc) -> dict:
+    fall = (f"Fall flagged at {classify_doc['first_fall_time_s']:.1f} s"
+            if classify_doc["decision"] == "fall" else "No fall flagged")
+    if detect_doc["n_matches"]:
+        parts = ", ".join(f"{t} x{n}" for t, n in detect_doc["matches_by_rule"].items())
+        sec = f"{detect_doc['n_matches']} security rule matches ({parts})"
+    else:
+        sec = "no security rule matches"
+    return {
+        "stage": "report", "scenario": name,
+        "title": meta["title"], "description": meta["description"],
+        "headline": f"{fall}; {sec}.",
+        "summary": {
+            "fall_decision": classify_doc["decision"],
+            "ground_truth_fall": evaluate_doc["ground_truth_fall"],
+            "access_events": audit_doc["n_events"],
+            "security_verdict": detect_doc["verdict"],
+            "security_matches": detect_doc["n_matches"],
+            "raw_frames_persisted": 0,
+        },
+        "caveats": CAVEATS,
+        "reproduce": ["pip install -r requirements.txt", "pytest -v", "python -m src.report"],
+    }
+
+
+def export_checkpoints(scenario_name: str, output_dir: str, scenarios_dir=None, rules_dir=None,
+                       tracking_uri=None) -> None:
+    """Run the pipeline on one scenario and write 01_extract.json .. 06_report.json."""
+    if scenario_name not in SCENARIOS:
+        raise ValueError(f"unknown scenario {scenario_name!r}; expected one of {SCENARIOS}")
+    src_dir = Path(scenarios_dir or DEFAULT_SCENARIOS_DIR) / scenario_name
+    rules_dir = Path(rules_dir or DEFAULT_RULES_DIR)
+    paths = {k: src_dir / f for k, f in (("meta", "scenario.json"), ("pose", "pose.csv"),
+                                         ("log", "access_log.jsonl"))}
+    for p in paths.values():
+        if not p.is_file():
+            raise FileNotFoundError(f"scenario input missing: {p}")
+
+    meta = json.loads(paths["meta"].read_text())
+    fps = float(meta["fps"])
+    extract = _extract_doc(scenario_name, paths["pose"], fps, meta["data_source"])
+    classify_doc, predicted = _classify_doc(scenario_name, paths["pose"], fps)
+    evaluate_doc = _evaluate_doc(scenario_name, meta, predicted, extract["duration_s"], tracking_uri)
+    events = _read_log(paths["log"])
+    audit_doc = _audit_doc(scenario_name, events)
+    detect_doc = _detect_doc(scenario_name, paths["log"], events, rules_dir)
+    report = _report_doc(scenario_name, meta, classify_doc, evaluate_doc, audit_doc, detect_doc)
+
+    out = Path(output_dir) / scenario_name
+    out.mkdir(parents=True, exist_ok=True)
+    for fname, doc in (("01_extract.json", extract), ("02_classify.json", classify_doc),
+                       ("03_evaluate.json", evaluate_doc), ("04_audit.json", audit_doc),
+                       ("05_detect.json", detect_doc), ("06_report.json", report)):
+        _write(out / fname, doc)
+
+
+def export_all(output_dir: str, **kwargs) -> None:
+    for name in SCENARIOS:
+        export_checkpoints(name, output_dir, **kwargs)
+
+
+def main(argv=None) -> None:
+    parser = argparse.ArgumentParser(description="Export pipeline checkpoints for the demo scenarios.")
+    parser.add_argument("scenarios", nargs="*", default=list(SCENARIOS))
+    parser.add_argument("--out", default="checkpoints")
+    args = parser.parse_args(argv)
+    for name in args.scenarios:
+        export_checkpoints(name, args.out)
+        print(f"exported {name} -> {Path(args.out) / name}")
+
+
+if __name__ == "__main__":
+    main()

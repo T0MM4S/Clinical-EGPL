@@ -1,0 +1,25 @@
+{
+  "stage": "detect",
+  "scenario": "adl_near_miss",
+  "engine": "pySigma SigmaMatcher",
+  "rules": [
+    {
+      "title": "Off-Ward Access To Patient Monitoring Data",
+      "id": "58cd2441-4d70-42b7-99db-171e974a38be",
+      "type": "detection",
+      "level": "medium",
+      "description": "A clinician viewed alerts or pose data for a room that is not on their assigned ward. Room ids look like \"<WARD>-<NN>\". The log parser derives room_ward from room_id and the rule requires it to equal assigned_ward, so a blank or mismatched assigned_ward is flagged. Matching is case-insensitive, as Sigma string matching is."
+    },
+    {
+      "title": "Bulk Alert Pull By One Account",
+      "id": "4c56dcb8-a3d0-4612-bbdf-f855a5448a68",
+      "type": "correlation",
+      "level": "high",
+      "description": "One account viewed 20 or more patient alerts within 5 minutes. Normal bedside use touches a handful of alerts at a time; a burst this size looks like scraping or exfiltration. Known gap: only view_alert events are counted, so a bulk pull of view_pose data is not caught."
+    }
+  ],
+  "n_matches": 0,
+  "matches_by_rule": {},
+  "verdict": "clear",
+  "matches": []
+}

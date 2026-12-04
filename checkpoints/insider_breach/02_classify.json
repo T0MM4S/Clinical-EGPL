@@ -1,0 +1,284 @@
+{
+  "stage": "classify",
+  "scenario": "insider_breach",
+  "method": "rule-based (hip-drop velocity + torso lying time)",
+  "thresholds": {
+    "min_visibility": 0.3,
+    "drop_velocity": 0.5,
+    "velocity_span_s": 0.25,
+    "horizontal_angle_deg": 60.0,
+    "ground_time_s": 1.0,
+    "drop_before_s": 2.0,
+    "drop_after_s": 1.0
+  },
+  "decision": "fall",
+  "first_fall_frame": 22,
+  "first_fall_time_s": 2.2,
+  "peak_score": 1.0,
+  "frames": [
+    {
+      "frame_idx": 0,
+      "timestamp_s": 0.0,
+      "score": 0.0,
+      "is_fall": false
+    },
+    {
+      "frame_idx": 1,
+      "timestamp_s": 0.1,
+      "score": 0.0,
+      "is_fall": false
+    },
+    {
+      "frame_idx": 2,
+      "timestamp_s": 0.2,
+      "score": 0.0,
+      "is_fall": false
+    },
+    {
+      "frame_idx": 3,
+      "timestamp_s": 0.3,
+      "score": 0.0,
+      "is_fall": false
+    },
+    {
+      "frame_idx": 4,
+      "timestamp_s": 0.4,
+      "score": 0.0,
+      "is_fall": false
+    },
+    {
+      "frame_idx": 5,
+      "timestamp_s": 0.5,
+      "score": 0.0,
+      "is_fall": false
+    },
+    {
+      "frame_idx": 6,
+      "timestamp_s": 0.6,
+      "score": 0.0,
+      "is_fall": false
+    },
+    {
+      "frame_idx": 7,
+      "timestamp_s": 0.7,
+      "score": 0.0,
+      "is_fall": false
+    },
+    {
+      "frame_idx": 8,
+      "timestamp_s": 0.8,
+      "score": 0.0,
+      "is_fall": false
+    },
+    {
+      "frame_idx": 9,
+      "timestamp_s": 0.9,
+      "score": 0.0,
+      "is_fall": false
+    },
+    {
+      "frame_idx": 10,
+      "timestamp_s": 1.0,
+      "score": 0.0,
+      "is_fall": false
+    },
+    {
+      "frame_idx": 11,
+      "timestamp_s": 1.1,
+      "score": 0.0,
+      "is_fall": false
+    },
+    {
+      "frame_idx": 12,
+      "timestamp_s": 1.2,
+      "score": 0.0,
+      "is_fall": false
+    },
+    {
+      "frame_idx": 13,
+      "timestamp_s": 1.3,
+      "score": 0.10000000000000009,
+      "is_fall": false
+    },
+    {
+      "frame_idx": 14,
+      "timestamp_s": 1.4,
+      "score": 0.19999999999999996,
+      "is_fall": false
+    },
+    {
+      "frame_idx": 15,
+      "timestamp_s": 1.5,
+      "score": 0.30000000000000004,
+      "is_fall": false
+    },
+    {
+      "frame_idx": 16,
+      "timestamp_s": 1.6,
+      "score": 0.40000000000000013,
+      "is_fall": false
+    },
+    {
+      "frame_idx": 17,
+      "timestamp_s": 1.7,
+      "score": 0.5,
+      "is_fall": false
+    },
+    {
+      "frame_idx": 18,
+      "timestamp_s": 1.8,
+      "score": 0.6000000000000001,
+      "is_fall": false
+    },
+    {
+      "frame_idx": 19,
+      "timestamp_s": 1.9,
+      "score": 0.7,
+      "is_fall": false
+    },
+    {
+      "frame_idx": 20,
+      "timestamp_s": 2.0,
+      "score": 0.8,
+      "is_fall": false
+    },
+    {
+      "frame_idx": 21,
+      "timestamp_s": 2.1,
+      "score": 0.9000000000000001,
+      "is_fall": false
+    },
+    {
+      "frame_idx": 22,
+      "timestamp_s": 2.2,
+      "score": 1.0,
+      "is_fall": true
+    },
+    {
+      "frame_idx": 23,
+      "timestamp_s": 2.3,
+      "score": 1.0,
+      "is_fall": true
+    },
+    {
+      "frame_idx": 24,
+      "timestamp_s": 2.4,
+      "score": 1.0,
+      "is_fall": true
+    },
+    {
+      "frame_idx": 25,
+      "timestamp_s": 2.5,
+      "score": 1.0,
+      "is_fall": true
+    },
+    {
+      "frame_idx": 26,
+      "timestamp_s": 2.6,
+      "score": 1.0,
+      "is_fall": true
+    },
+    {
+      "frame_idx": 27,
+      "timestamp_s": 2.7,
+      "score": 1.0,
+      "is_fall": true
+    },
+    {
+      "frame_idx": 28,
+      "timestamp_s": 2.8,
+      "score": 1.0,
+      "is_fall": true
+    },
+    {
+      "frame_idx": 29,
+      "timestamp_s": 2.9,
+      "score": 1.0,
+      "is_fall": true
+    },
+    {
+      "frame_idx": 30,
+      "timestamp_s": 3.0,
+      "score": 1.0,
+      "is_fall": true
+    },
+    {
+      "frame_idx": 31,
+      "timestamp_s": 3.1,
+      "score": 1.0,
+      "is_fall": true
+    },
+    {
+      "frame_idx": 32,
+      "timestamp_s": 3.2,
+      "score": 1.0,
+      "is_fall": true
+    },
+    {
+      "frame_idx": 33,
+      "timestamp_s": 3.3,
+      "score": 1.0,
+      "is_fall": true
+    },
+    {
+      "frame_idx": 34,
+      "timestamp_s": 3.4,
+      "score": 1.0,
+      "is_fall": true
+    },
+    {
+      "frame_idx": 35,
+      "timestamp_s": 3.5,
+      "score": 1.0,
+      "is_fall": true
+    },
+    {
+      "frame_idx": 36,
+      "timestamp_s": 3.6,
+      "score": 1.0,
+      "is_fall": true
+    },
+    {
+      "frame_idx": 37,
+      "timestamp_s": 3.7,
+      "score": 1.0,
+      "is_fall": true
+    },
+    {
+      "frame_idx": 38,
+      "timestamp_s": 3.8,
+      "score": 1.0,
+      "is_fall": true
+    },
+    {
+      "frame_idx": 39,
+      "timestamp_s": 3.9,
+      "score": 1.0,
+      "is_fall": true
+    },
+    {
+      "frame_idx": 40,
+      "timestamp_s": 4.0,
+      "score": 1.0,
+      "is_fall": true
+    },
+    {
+      "frame_idx": 41,
+      "timestamp_s": 4.1,
+      "score": 1.0,
+      "is_fall": true
+    },
+    {
+      "frame_idx": 42,
+      "timestamp_s": 4.2,
+      "score": 1.0,
+      "is_fall": true
+    },
+    {
+      "frame_idx": 43,
+      "timestamp_s": 4.3,
+      "score": 1.0,
+      "is_fall": true
+    }
+  ]
+}

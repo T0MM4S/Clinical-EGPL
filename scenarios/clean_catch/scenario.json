@@ -1,0 +1,8 @@
+{
+  "name": "clean_catch",
+  "title": "A fall, caught",
+  "description": "A person drops quickly and stays on the floor. The detector raises an alert and an on-ward nurse views it. Normal access traffic raises no security rule.",
+  "ground_truth_fall": true,
+  "fps": 10,
+  "data_source": "synthetic_pose_fixture"
+}

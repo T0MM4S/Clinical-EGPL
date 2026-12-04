@@ -1,0 +1,164 @@
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+
+from src.classify import classify_fall
+from src.detect import run_sigma_rules
+from src.report import SCENARIOS, export_all, export_checkpoints
+
+ROOT = Path(__file__).resolve().parent.parent
+FILES = ["01_extract.json", "02_classify.json", "03_evaluate.json",
+         "04_audit.json", "05_detect.json", "06_report.json"]
+STAGES = ["extract", "classify", "evaluate", "audit", "detect", "report"]
+
+
+@pytest.fixture
+def uri(tmp_path):
+    return (tmp_path / "mlruns").as_uri()
+
+
+def export(tmp_path, uri, name):
+    out = tmp_path / "out"
+    export_checkpoints(name, str(out), tracking_uri=uri)
+    return out / name
+
+
+def load(d, fname):
+    return json.loads((d / fname).read_text())
+
+
+def test_scenarios_are_the_three_named_ones():
+    assert tuple(SCENARIOS) == ("clean_catch", "adl_near_miss", "insider_breach")
+
+
+@pytest.mark.parametrize("name", SCENARIOS)
+def test_exports_six_ordered_checkpoints_per_scenario(tmp_path, uri, name):
+    d = export(tmp_path, uri, name)
+    assert sorted(p.name for p in d.iterdir()) == FILES
+    for fname, stage in zip(FILES, STAGES):
+        doc = load(d, fname)
+        assert doc["stage"] == stage and doc["scenario"] == name
+
+
+def test_clean_catch_story(tmp_path, uri):
+    d = export(tmp_path, uri, "clean_catch")
+    c = load(d, "02_classify.json")
+    assert c["decision"] == "fall" and c["first_fall_time_s"] is not None
+    e = load(d, "03_evaluate.json")
+    assert e["sensitivity"] == 1.0 and e["specificity"] is None and e["n_clips"] == 1
+    assert load(d, "05_detect.json")["verdict"] == "clear"
+
+
+def test_near_miss_is_correctly_not_flagged(tmp_path, uri):
+    d = export(tmp_path, uri, "adl_near_miss")
+    c = load(d, "02_classify.json")
+    assert c["decision"] == "no_fall" and c["peak_score"] == 0.0
+    e = load(d, "03_evaluate.json")
+    assert e["specificity"] == 1.0 and e["sensitivity"] is None
+    assert e["false_alarms_per_hour"] == 0.0
+    assert load(d, "05_detect.json")["verdict"] == "clear"
+
+
+def test_insider_breach_is_caught_by_both_rules(tmp_path, uri):
+    d = export(tmp_path, uri, "insider_breach")
+    det = load(d, "05_detect.json")
+    assert det["verdict"] == "alert"
+    assert det["n_matches"] == 36
+    assert det["matches_by_rule"] == {
+        "Off-Ward Access To Patient Monitoring Data": 35,
+        "Bulk Alert Pull By One Account": 1,
+    }
+    assert {m["actor_id"] for m in det["matches"]} == {"u-nurse-01"}
+    assert all({"rule_title", "event_id", "matched", "timestamp", "room_id", "action"} <= set(m)
+               for m in det["matches"])
+    assert {r["title"] for r in det["rules"]} == set(det["matches_by_rule"])
+
+
+def test_checkpoints_match_direct_pipeline_calls(tmp_path, uri):
+    """The report visualises the pipeline; it must not reimplement or invent numbers."""
+    d = export(tmp_path, uri, "insider_breach")
+    src = ROOT / "scenarios" / "insider_breach"
+    assert load(d, "02_classify.json")["frames"] == classify_fall(str(src / "pose.csv"), 10.0)
+    direct = run_sigma_rules(str(src / "access_log.jsonl"), str(ROOT / "detection-rules"))
+    got = [{k: m[k] for k in ("rule_title", "event_id", "matched")} for m in load(d, "05_detect.json")["matches"]]
+    assert got == direct
+    audit = load(d, "04_audit.json")
+    assert audit["n_events"] == len((src / "access_log.jsonl").read_text().splitlines())
+
+
+def test_privacy_and_honesty_are_stated_in_the_checkpoints(tmp_path, uri):
+    d = export(tmp_path, uri, "clean_catch")
+    x = load(d, "01_extract.json")
+    assert x["raw_frames_persisted"] == 0 and x["data_source"] == "synthetic_pose_fixture"
+    assert x["n_landmarks_per_frame"] == 33
+    assert "caveat" in load(d, "03_evaluate.json")
+    rep = load(d, "06_report.json")
+    assert rep["caveats"] and any("synthetic" in c.lower() for c in rep["caveats"])
+    assert any("clinical" in c.lower() for c in rep["caveats"])
+
+
+def test_audit_checkpoint_never_contains_raw_video(tmp_path, uri):
+    d = export(tmp_path, uri, "insider_breach")
+    events = load(d, "04_audit.json")["events"]
+    assert not any("video" in e["resource"] for e in events)
+    assert all(e["prev_hash"] is None for e in events)
+
+
+def test_export_is_byte_for_byte_deterministic(tmp_path):
+    a, b = tmp_path / "a", tmp_path / "b"
+    export_checkpoints("insider_breach", str(a), tracking_uri=(tmp_path / "m1").as_uri())
+    export_checkpoints("insider_breach", str(b), tracking_uri=(tmp_path / "m2").as_uri())
+    for f in FILES:
+        assert (a / "insider_breach" / f).read_bytes() == (b / "insider_breach" / f).read_bytes()
+
+
+def test_export_logs_an_mlflow_run_per_scenario(tmp_path, uri):
+    from mlflow.tracking import MlflowClient
+    export(tmp_path, uri, "clean_catch")
+    c = MlflowClient(tracking_uri=uri)
+    exp = c.get_experiment_by_name("patient-safety-ai-lab")
+    runs = c.search_runs([exp.experiment_id])
+    assert [r.info.run_name for r in runs] == ["clean_catch"]
+    assert runs[0].data.metrics["sensitivity"] == 1.0
+
+
+def test_export_all_writes_every_scenario(tmp_path, uri):
+    export_all(str(tmp_path / "all"), tracking_uri=uri)
+    assert sorted(p.name for p in (tmp_path / "all").iterdir()) == sorted(SCENARIOS)
+
+
+def test_unknown_scenario_raises_value_error(tmp_path, uri):
+    with pytest.raises(ValueError):
+        export_checkpoints("not_a_scenario", str(tmp_path), tracking_uri=uri)
+
+
+def test_missing_scenario_files_raise_file_not_found(tmp_path, uri):
+    with pytest.raises(FileNotFoundError):
+        export_checkpoints("clean_catch", str(tmp_path / "o"), scenarios_dir=str(tmp_path / "empty"),
+                           tracking_uri=uri)
+
+
+def test_committed_scenario_inputs_match_the_builder(tmp_path):
+    spec = importlib.util.spec_from_file_location("build_scenarios", ROOT / "scenarios" / "build_scenarios.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mod.build(tmp_path)
+    for name in SCENARIOS:
+        for f in ("pose.csv", "access_log.jsonl", "scenario.json"):
+            assert (tmp_path / name / f).read_bytes() == (ROOT / "scenarios" / name / f).read_bytes(), (name, f)
+
+
+def test_committed_checkpoints_match_a_fresh_export(tmp_path):
+    """Drift guard: the checkpoints/ folder in the repo is exactly what the pipeline produces now."""
+    export_all(str(tmp_path / "fresh"), tracking_uri=(tmp_path / "mlruns").as_uri())
+    for name in SCENARIOS:
+        for f in FILES:
+            committed = ROOT / "checkpoints" / name / f
+            assert committed.read_bytes() == (tmp_path / "fresh" / name / f).read_bytes(), (name, f)
+
+
+def test_report_caveats_state_the_bulk_rule_only_counts_alert_views(tmp_path, uri):
+    d = export(tmp_path, uri, "insider_breach")
+    assert any("view_pose" in c and "bulk" in c.lower() for c in load(d, "06_report.json")["caveats"])

@@ -1,0 +1,389 @@
+{
+  "stage": "detect",
+  "scenario": "insider_breach",
+  "engine": "pySigma SigmaMatcher",
+  "rules": [
+    {
+      "title": "Off-Ward Access To Patient Monitoring Data",
+      "id": "58cd2441-4d70-42b7-99db-171e974a38be",
+      "type": "detection",
+      "level": "medium",
+      "description": "A clinician viewed alerts or pose data for a room that is not on their assigned ward. Room ids look like \"<WARD>-<NN>\". The log parser derives room_ward from room_id and the rule requires it to equal assigned_ward, so a blank or mismatched assigned_ward is flagged. Matching is case-insensitive, as Sigma string matching is."
+    },
+    {
+      "title": "Bulk Alert Pull By One Account",
+      "id": "4c56dcb8-a3d0-4612-bbdf-f855a5448a68",
+      "type": "correlation",
+      "level": "high",
+      "description": "One account viewed 20 or more patient alerts within 5 minutes. Normal bedside use touches a handful of alerts at a time; a burst this size looks like scraping or exfiltration. Known gap: only view_alert events are counted, so a bulk pull of view_pose data is not caught."
+    }
+  ],
+  "n_matches": 36,
+  "matches_by_rule": {
+    "Off-Ward Access To Patient Monitoring Data": 35,
+    "Bulk Alert Pull By One Account": 1
+  },
+  "verdict": "alert",
+  "matches": [
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "2834e4c0-14c8-43b4-a911-d19243bfd931",
+      "matched": true,
+      "timestamp": "2026-01-12T02:10:00Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "ORTHO-04",
+      "action": "view_pose"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "1337739e-8d4f-4d27-ac7f-0b793d67cde9",
+      "matched": true,
+      "timestamp": "2026-01-12T02:14:00Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "ORTHO-12",
+      "action": "view_pose"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "735435ea-6894-4b8d-80af-5b3a2812859a",
+      "matched": true,
+      "timestamp": "2026-01-12T02:18:00Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "CARD-05",
+      "action": "view_pose"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "4a8ff810-784c-4f29-9804-02a2b07aa066",
+      "matched": true,
+      "timestamp": "2026-01-12T02:22:00Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "NEURO-10",
+      "action": "view_pose"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "b4fb0eb9-49c1-4de7-bb42-06c5085b15fb",
+      "matched": true,
+      "timestamp": "2026-01-12T02:26:00Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "ORTHO-08",
+      "action": "view_pose"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "743b65a2-dc0f-4fcf-b3f6-fe0d48603b32",
+      "matched": true,
+      "timestamp": "2026-01-12T02:40:00Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "NEURO-09",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "ec856f37-3bc1-4987-aff8-754d1238d630",
+      "matched": true,
+      "timestamp": "2026-01-12T02:40:05Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "ORTHO-12",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "a003cd28-ca8f-4653-89af-18f843b9da13",
+      "matched": true,
+      "timestamp": "2026-01-12T02:40:10Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "ORTHO-12",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "ef04e57d-cdcc-433a-a943-4aa096fc734d",
+      "matched": true,
+      "timestamp": "2026-01-12T02:40:15Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "ORTHO-05",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "8b6870b5-1d61-4ac3-acd5-e85932a447b2",
+      "matched": true,
+      "timestamp": "2026-01-12T02:40:20Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "CARD-02",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "e88da719-2624-4b40-a5cb-63a2398d1ca6",
+      "matched": true,
+      "timestamp": "2026-01-12T02:40:25Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "ORTHO-02",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "1247ea4e-2469-48e8-939e-198b44007d5a",
+      "matched": true,
+      "timestamp": "2026-01-12T02:40:30Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "NEURO-03",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "4ebfa5c3-cae9-44a7-aa79-ea680f44704f",
+      "matched": true,
+      "timestamp": "2026-01-12T02:40:35Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "CARD-12",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "91b78d8e-d301-4989-bfbb-b17f9854ce4e",
+      "matched": true,
+      "timestamp": "2026-01-12T02:40:40Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "ORTHO-12",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "1fd5a423-706c-4c56-89e2-623debd34616",
+      "matched": true,
+      "timestamp": "2026-01-12T02:40:45Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "NEURO-05",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "b321bf21-4dd8-4b85-b04d-337677fc9703",
+      "matched": true,
+      "timestamp": "2026-01-12T02:40:50Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "CARD-05",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "801ef1da-45b1-4d25-b153-3ae8670acc5c",
+      "matched": true,
+      "timestamp": "2026-01-12T02:40:55Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "ORTHO-03",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "1497d658-7010-4719-be69-5d0d8a3c3b5e",
+      "matched": true,
+      "timestamp": "2026-01-12T02:41:00Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "CARD-12",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "6e996e3e-e3b1-47fc-8a34-50fc9918ee46",
+      "matched": true,
+      "timestamp": "2026-01-12T02:41:05Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "CARD-05",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "40181c6e-9a8c-4a3c-9283-aac7bc0a6a5d",
+      "matched": true,
+      "timestamp": "2026-01-12T02:41:10Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "CARD-09",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "f63fce41-3a9a-4a5e-9761-32ed069f14f1",
+      "matched": true,
+      "timestamp": "2026-01-12T02:41:15Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "NEURO-03",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "93403fad-dc4a-456b-9601-6237ac9ed156",
+      "matched": true,
+      "timestamp": "2026-01-12T02:41:20Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "CARD-01",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "ffe3fa49-054f-42ff-b366-bad4964db03f",
+      "matched": true,
+      "timestamp": "2026-01-12T02:41:25Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "ORTHO-08",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "44feacae-d248-49a7-ac1a-a554c3c75611",
+      "matched": true,
+      "timestamp": "2026-01-12T02:41:30Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "ORTHO-03",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "c19ad58c-c35b-4c8c-8a4c-9f7f9384ec2b",
+      "matched": true,
+      "timestamp": "2026-01-12T02:41:35Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "ORTHO-08",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Bulk Alert Pull By One Account",
+      "event_id": "c19ad58c-c35b-4c8c-8a4c-9f7f9384ec2b",
+      "matched": true,
+      "timestamp": "2026-01-12T02:41:35Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "ORTHO-08",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "a6c9537f-84da-406a-b872-bdeb2cd94cbb",
+      "matched": true,
+      "timestamp": "2026-01-12T02:41:40Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "CARD-07",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "2e76128b-4735-44f9-aa83-bf007135f221",
+      "matched": true,
+      "timestamp": "2026-01-12T02:41:45Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "CARD-10",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "a2814044-6f96-4882-95d8-2980ff37d19c",
+      "matched": true,
+      "timestamp": "2026-01-12T02:41:50Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "CARD-03",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "175ba98d-f814-4102-bde1-bdfed0725b5c",
+      "matched": true,
+      "timestamp": "2026-01-12T02:41:55Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "CARD-04",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "5553b2fe-6889-403e-9913-f9d3785299f4",
+      "matched": true,
+      "timestamp": "2026-01-12T02:42:00Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "NEURO-07",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "db946570-1ac7-4ec0-ab8d-deb45230dfbd",
+      "matched": true,
+      "timestamp": "2026-01-12T02:42:05Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "NEURO-07",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "b194990b-6961-429e-946e-035a292bd156",
+      "matched": true,
+      "timestamp": "2026-01-12T02:42:10Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "ORTHO-05",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "f1f8343e-a99f-4318-89c8-a43f7ed70ed7",
+      "matched": true,
+      "timestamp": "2026-01-12T02:42:15Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "ORTHO-10",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "8cd321b0-c2b0-4cfd-9045-dd1c668409e3",
+      "matched": true,
+      "timestamp": "2026-01-12T02:42:20Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "NEURO-12",
+      "action": "view_alert"
+    },
+    {
+      "rule_title": "Off-Ward Access To Patient Monitoring Data",
+      "event_id": "50843242-168b-4625-b46f-78910964fbbf",
+      "matched": true,
+      "timestamp": "2026-01-12T02:42:25Z",
+      "actor_id": "u-nurse-01",
+      "assigned_ward": "ICU",
+      "room_id": "CARD-11",
+      "action": "view_alert"
+    }
+  ]
+}

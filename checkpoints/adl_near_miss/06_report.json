@@ -1,0 +1,28 @@
+{
+  "stage": "report",
+  "scenario": "adl_near_miss",
+  "title": "A near-miss that is correctly ignored",
+  "description": "A person sits down on the floor. The hips drop as fast as in a fall, but the torso stays upright, so the lying-down condition never holds and no alert is raised.",
+  "headline": "No fall flagged; no security rule matches.",
+  "summary": {
+    "fall_decision": "no_fall",
+    "ground_truth_fall": false,
+    "access_events": 60,
+    "security_verdict": "clear",
+    "security_matches": 0,
+    "raw_frames_persisted": 0
+  },
+  "caveats": [
+    "All data is synthetic: stick-figure pose fixtures and fabricated access logs. Nothing here was measured on real people, real video or real patients.",
+    "Each scenario evaluates one clip. That illustrates the pipeline stage; it is not a detector accuracy claim.",
+    "false_alarms_per_hour is false alarms per hour of the footage supplied. It is not a clinical per-patient-day rate.",
+    "The Sigma rules are tested on logs this lab generated itself. That shows the rule logic works, not real-world coverage.",
+    "The bulk-pull rule counts only view_alert events, so a bulk pull of view_pose data would not be caught.",
+    "This is a demonstration of method, not an assessment of any company's systems."
+  ],
+  "reproduce": [
+    "pip install -r requirements.txt",
+    "pytest -v",
+    "python -m src.report"
+  ]
+}
