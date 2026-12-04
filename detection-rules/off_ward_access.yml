@@ -1,0 +1,25 @@
+title: Off-Ward Access To Patient Monitoring Data
+id: 58cd2441-4d70-42b7-99db-171e974a38be
+status: experimental
+description: >
+    A clinician viewed alerts or pose data for a room that is not on their assigned ward.
+    Room ids look like "<WARD>-<NN>". The log parser derives room_ward from room_id and the rule
+    requires it to equal assigned_ward, so a blank or mismatched assigned_ward is flagged.
+    Matching is case-insensitive, as Sigma string matching is.
+author: Patient Safety AI Lab (synthetic demo)
+date: 2026-12-04
+logsource:
+    category: access_log
+    product: patient_safety_lab
+detection:
+    selection:
+        action:
+            - view_alert
+            - view_pose
+    same_ward:
+        room_ward|fieldref: assigned_ward
+    condition: selection and not same_ward
+falsepositives:
+    - Float-pool or covering staff whose ward assignment has not been updated yet
+    - Rapid-response staff who legitimately attend any ward
+level: medium
