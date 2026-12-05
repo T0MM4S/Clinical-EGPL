@@ -10,7 +10,13 @@
   "first_timestamp": "2026-01-12T07:00:35Z",
   "last_timestamp": "2026-01-12T18:54:15Z",
   "raw_video_resources": 0,
-  "hash_chain": "placeholder: prev_hash is null; SHA-256 chaining is Phase 2",
+  "hash_chain": {
+    "algorithm": "sha256",
+    "genesis": "0000000000000000000000000000000000000000000000000000000000000000",
+    "valid": true,
+    "verified_count": 62,
+    "broken_at_event_id": null
+  },
   "events": [
     {
       "event_id": "eba38bf6-a8fe-422a-9d50-15e5c7aa8cf3",
@@ -21,7 +27,9 @@
       "room_id": "ORTHO-04",
       "action": "view_alert",
       "resource": "alert:ORTHO-04-1857",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "record_hash": "ca53d6c5c79960accc1f903bd7b00bf0785ef3e4350820b9e96c305e485867bd"
     },
     {
       "event_id": "02e50777-e57b-4e11-817e-16c97c7dfaf5",
@@ -32,7 +40,9 @@
       "room_id": "CARD-10",
       "action": "view_pose",
       "resource": "pose:CARD-10",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "ca53d6c5c79960accc1f903bd7b00bf0785ef3e4350820b9e96c305e485867bd",
+      "record_hash": "df10e75681aa7cb56068feb77c9c2dc141b955d76583510e2b207549e9762ff7"
     },
     {
       "event_id": "ad9a6296-24aa-4734-8d10-79ab5e320f4a",
@@ -43,7 +53,9 @@
       "room_id": "ICU-10",
       "action": "view_alert",
       "resource": "alert:ICU-10-8900",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "df10e75681aa7cb56068feb77c9c2dc141b955d76583510e2b207549e9762ff7",
+      "record_hash": "263f59b1d97aae362d74b16af42c6359db8768225b66d44e1a05c18080ccc0ec"
     },
     {
       "event_id": "2b6b5fce-84b5-4297-b3db-eaab9c9c2d91",
@@ -54,7 +66,9 @@
       "room_id": "ICU-05",
       "action": "view_alert",
       "resource": "alert:ICU-05-8879",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "263f59b1d97aae362d74b16af42c6359db8768225b66d44e1a05c18080ccc0ec",
+      "record_hash": "16c0c8e04e91a70b54c589ebe1c01fc851c7c5ae1c462213ee504d727be2ac0d"
     },
     {
       "event_id": "a8f51ac5-57af-4ba6-a7dd-5eedc0f727ad",
@@ -65,7 +79,9 @@
       "room_id": "NEURO-12",
       "action": "view_alert",
       "resource": "alert:NEURO-12-6597",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "16c0c8e04e91a70b54c589ebe1c01fc851c7c5ae1c462213ee504d727be2ac0d",
+      "record_hash": "7f8164577797a503fb7ce1adec95d605b2e05bcec0a50f56b3b8ad6044db98c0"
     },
     {
       "event_id": "e448373c-7f91-4fe8-b122-7cb2ee283c1e",
@@ -76,7 +92,9 @@
       "room_id": "ICU-01",
       "action": "view_alert",
       "resource": "alert:ICU-01-4116",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "7f8164577797a503fb7ce1adec95d605b2e05bcec0a50f56b3b8ad6044db98c0",
+      "record_hash": "066f3a5214332c4c859fea7399c269c58c6705aa576feda97df787705942db3b"
     },
     {
       "event_id": "aa785c61-679e-4a61-93b3-b0ff3dd1e044",
@@ -87,7 +105,9 @@
       "room_id": "ICU-10",
       "action": "view_alert",
       "resource": "alert:ICU-10-7560",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "066f3a5214332c4c859fea7399c269c58c6705aa576feda97df787705942db3b",
+      "record_hash": "e947ea580007ed12362a5b0aa42ef78dade2d9efc9e9c9c935951160230325bc"
     },
     {
       "event_id": "6e4f2724-a259-4b9d-b2d1-464e402746a4",
@@ -98,7 +118,9 @@
       "room_id": "ORTHO-10",
       "action": "view_alert",
       "resource": "alert:ORTHO-10-5420",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "e947ea580007ed12362a5b0aa42ef78dade2d9efc9e9c9c935951160230325bc",
+      "record_hash": "c84a7df8183ace11659c70e489e98ad8323891c0ddb81e27f57958835d8c883e"
     },
     {
       "event_id": "ea0a668a-c12f-494d-8e55-4174cdc02ecd",
@@ -109,7 +131,9 @@
       "room_id": "ORTHO-02",
       "action": "view_alert",
       "resource": "alert:ORTHO-02-4419",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "c84a7df8183ace11659c70e489e98ad8323891c0ddb81e27f57958835d8c883e",
+      "record_hash": "f2adb90f6180fba14588f1e1ae8a9cfe7177ba7165a5cf4de7c9a4334a2799fa"
     },
     {
       "event_id": "62694354-36d5-4bff-a159-4dc433465430",
@@ -120,7 +144,9 @@
       "room_id": "CARD-11",
       "action": "view_pose",
       "resource": "pose:CARD-11",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "f2adb90f6180fba14588f1e1ae8a9cfe7177ba7165a5cf4de7c9a4334a2799fa",
+      "record_hash": "073edd6deda4649caf4ede953542080579762be1daa47a9f7d6e3f1e59b374ea"
     },
     {
       "event_id": "51054839-ebb9-4596-9546-832538363a3c",
@@ -131,7 +157,9 @@
       "room_id": "ICU-08",
       "action": "view_pose",
       "resource": "pose:ICU-08",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "073edd6deda4649caf4ede953542080579762be1daa47a9f7d6e3f1e59b374ea",
+      "record_hash": "9731cafed69ce634c6f2e9ed0f3789d487be90128424ec4dcde5c527465b38ca"
     },
     {
       "event_id": "7f1876d3-2272-4c54-a2dc-73ab35bb8498",
@@ -142,7 +170,9 @@
       "room_id": "CARD-05",
       "action": "view_pose",
       "resource": "pose:CARD-05",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "9731cafed69ce634c6f2e9ed0f3789d487be90128424ec4dcde5c527465b38ca",
+      "record_hash": "c3dc38eaf8794c1925623dec9191e68aa045b38d772bec2ecbe093f2f38ea7ae"
     },
     {
       "event_id": "d945bbf3-e549-4256-964b-e5f059ca6ef0",
@@ -153,7 +183,9 @@
       "room_id": "NEURO-01",
       "action": "view_alert",
       "resource": "alert:NEURO-01-8617",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "c3dc38eaf8794c1925623dec9191e68aa045b38d772bec2ecbe093f2f38ea7ae",
+      "record_hash": "c5a4476f59eeca09b6bb25e00871d1cde3658ede6e9066eda44d1bcbe4a770fb"
     },
     {
       "event_id": "f33335b6-106b-4a04-b612-5e0c0a62f486",
@@ -164,7 +196,9 @@
       "room_id": "ICU-02",
       "action": "view_alert",
       "resource": "alert:ICU-02-9394",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "c5a4476f59eeca09b6bb25e00871d1cde3658ede6e9066eda44d1bcbe4a770fb",
+      "record_hash": "3718815831d67b989bd16c7d322d4bb60c20f654978c9a3abb93f74cc848c9ec"
     },
     {
       "event_id": "2b4c0859-d265-42ee-86dc-1a26faf8dfcd",
@@ -175,7 +209,9 @@
       "room_id": "CARD-07",
       "action": "view_alert",
       "resource": "alert:CARD-07-3525",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "3718815831d67b989bd16c7d322d4bb60c20f654978c9a3abb93f74cc848c9ec",
+      "record_hash": "fc5530d1f1a77148598a81f6ab9ee937b2b4726364251a98edfdd0d55a041cce"
     },
     {
       "event_id": "4671120d-78aa-4105-b35d-c3271ce262d6",
@@ -186,7 +222,9 @@
       "room_id": "ICU-05",
       "action": "view_pose",
       "resource": "pose:ICU-05",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "fc5530d1f1a77148598a81f6ab9ee937b2b4726364251a98edfdd0d55a041cce",
+      "record_hash": "fb7b220f46161fd1cb324f75dced8b482cbbe04fb15db919c61ef2a0001f5d16"
     },
     {
       "event_id": "69fae866-d4b5-4c05-b6cd-f8a1ecfcc396",
@@ -197,7 +235,9 @@
       "room_id": "NEURO-11",
       "action": "view_alert",
       "resource": "alert:NEURO-11-8330",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "fb7b220f46161fd1cb324f75dced8b482cbbe04fb15db919c61ef2a0001f5d16",
+      "record_hash": "8214465bdd3d9d1ee35b6f7e47448c440c19486db03f5923db54c39d09fa5cc7"
     },
     {
       "event_id": "7e6e9dbe-851d-4a33-a030-130961eeac37",
@@ -208,7 +248,9 @@
       "room_id": "ICU-12",
       "action": "view_alert",
       "resource": "alert:ICU-12-7868",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "8214465bdd3d9d1ee35b6f7e47448c440c19486db03f5923db54c39d09fa5cc7",
+      "record_hash": "6ded9df35110fc25d81bd453e3d4d3cda1eeb0934137b212918e351a2a39ff76"
     },
     {
       "event_id": "d6d076d0-b75d-46f2-90bc-3228ac11d871",
@@ -219,7 +261,9 @@
       "room_id": "NEURO-12",
       "action": "view_alert",
       "resource": "alert:NEURO-12-2133",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "6ded9df35110fc25d81bd453e3d4d3cda1eeb0934137b212918e351a2a39ff76",
+      "record_hash": "0132cd26b2d2142acdf05d3d440367aaa79217992a5403d0cdb3b3b3bd3bbd1e"
     },
     {
       "event_id": "73d58e1c-9ff1-47b9-bb66-be9ed786e466",
@@ -230,7 +274,9 @@
       "room_id": "ORTHO-01",
       "action": "view_pose",
       "resource": "pose:ORTHO-01",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "0132cd26b2d2142acdf05d3d440367aaa79217992a5403d0cdb3b3b3bd3bbd1e",
+      "record_hash": "adc11117885a36c7045f2ab34c6290cc9db42b42dde685beb6ca6a84fcae305f"
     },
     {
       "event_id": "080f73bb-d427-49f5-931e-2d48520235bc",
@@ -241,7 +287,9 @@
       "room_id": "ORTHO-08",
       "action": "view_pose",
       "resource": "pose:ORTHO-08",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "adc11117885a36c7045f2ab34c6290cc9db42b42dde685beb6ca6a84fcae305f",
+      "record_hash": "03404832f342555991e632aeddf9fb2fd67d5c6a1bff4d234b15001545eef598"
     },
     {
       "event_id": "0a9efbc1-9b88-41e5-9f71-b99447331d97",
@@ -252,7 +300,9 @@
       "room_id": "ICU-10",
       "action": "view_alert",
       "resource": "alert:ICU-10-4109",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "03404832f342555991e632aeddf9fb2fd67d5c6a1bff4d234b15001545eef598",
+      "record_hash": "6530a553f1e0afc481fe64d0957ff7e72e6250ee825660820f46c50ee168f7ba"
     },
     {
       "event_id": "9211a8d8-47f4-49f3-b568-d623ada219c6",
@@ -263,7 +313,9 @@
       "room_id": "CARD-09",
       "action": "view_pose",
       "resource": "pose:CARD-09",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "6530a553f1e0afc481fe64d0957ff7e72e6250ee825660820f46c50ee168f7ba",
+      "record_hash": "f6ad98be4234f085d5e8012f53a8fa5dff0cb5a9d0a6b81f97facc612a7bdb13"
     },
     {
       "event_id": "caa0a141-a637-418a-8f1c-9ce25aadd0d2",
@@ -274,7 +326,9 @@
       "room_id": "ICU-12",
       "action": "view_alert",
       "resource": "alert:ICU-12-9146",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "f6ad98be4234f085d5e8012f53a8fa5dff0cb5a9d0a6b81f97facc612a7bdb13",
+      "record_hash": "733a3c222d0c9bded6a8aa9709bb5c15e8634b63b852cf4d1fff19d1ee9755ca"
     },
     {
       "event_id": "22c91b83-a417-40fe-84e4-a7fa9064dbd9",
@@ -285,7 +339,9 @@
       "room_id": "ICU-12",
       "action": "view_pose",
       "resource": "pose:ICU-12",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "733a3c222d0c9bded6a8aa9709bb5c15e8634b63b852cf4d1fff19d1ee9755ca",
+      "record_hash": "0ef3173f7262cf71ca50fff635c110ca7f81e9da86e35c62eb01c64ed5a285ab"
     },
     {
       "event_id": "065479e4-309e-4f98-b46f-e5b967ba7848",
@@ -296,7 +352,9 @@
       "room_id": "CARD-07",
       "action": "view_alert",
       "resource": "alert:CARD-07-1276",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "0ef3173f7262cf71ca50fff635c110ca7f81e9da86e35c62eb01c64ed5a285ab",
+      "record_hash": "307a30491131c25815c386e4cf0e8245bf24626e9a4b99be8ef9f3e4a47e9e45"
     },
     {
       "event_id": "3cc6d62d-4433-4c10-9465-2689c4eb26e0",
@@ -307,7 +365,9 @@
       "room_id": "NEURO-03",
       "action": "view_alert",
       "resource": "alert:NEURO-03-9825",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "307a30491131c25815c386e4cf0e8245bf24626e9a4b99be8ef9f3e4a47e9e45",
+      "record_hash": "e2ec4eeb6f6dcf5463a0389143f372448a036d2f18cd52da58f4e292143e327e"
     },
     {
       "event_id": "0c046d96-cbfe-4f8d-a410-5a49c77d357f",
@@ -318,7 +378,9 @@
       "room_id": "CARD-01",
       "action": "view_alert",
       "resource": "alert:CARD-01-4068",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "e2ec4eeb6f6dcf5463a0389143f372448a036d2f18cd52da58f4e292143e327e",
+      "record_hash": "ccc715383225d0676380897e2e0d3fa1edc6642fca9ffdd2f2102fd5bc407aa1"
     },
     {
       "event_id": "724c9052-1d84-4e2b-a111-f5fbfbe84036",
@@ -329,7 +391,9 @@
       "room_id": "CARD-06",
       "action": "view_alert",
       "resource": "alert:CARD-06-2186",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "ccc715383225d0676380897e2e0d3fa1edc6642fca9ffdd2f2102fd5bc407aa1",
+      "record_hash": "cea96cbcdab4f28396c4836c92493a257daca6bb701512fee69053bdd00e52b2"
     },
     {
       "event_id": "a7b0e693-890f-4c23-a145-56151be8bf7c",
@@ -340,7 +404,9 @@
       "room_id": "ORTHO-07",
       "action": "view_pose",
       "resource": "pose:ORTHO-07",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "cea96cbcdab4f28396c4836c92493a257daca6bb701512fee69053bdd00e52b2",
+      "record_hash": "d03d8852ebdf2091a502c0e1ea6f542c7ec28361a475318fed95d47cd466b1d2"
     },
     {
       "event_id": "f55dad76-5e62-43e3-8eb0-c71ea3d1863b",
@@ -351,7 +417,9 @@
       "room_id": "NEURO-12",
       "action": "view_pose",
       "resource": "pose:NEURO-12",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "d03d8852ebdf2091a502c0e1ea6f542c7ec28361a475318fed95d47cd466b1d2",
+      "record_hash": "47b1380019bf2bbbaf9f8ca05bab163d907c94f36d0a53282c76288b1d315431"
     },
     {
       "event_id": "33080a1d-32b3-4d01-af3a-eaa313f5bc90",
@@ -362,7 +430,9 @@
       "room_id": "ORTHO-02",
       "action": "view_pose",
       "resource": "pose:ORTHO-02",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "47b1380019bf2bbbaf9f8ca05bab163d907c94f36d0a53282c76288b1d315431",
+      "record_hash": "aeb196859edaeeaf61307bb15fa0e8fb12a2f8591ea31fafc0f6d5a712f513db"
     },
     {
       "event_id": "2dbe5f3d-418b-4bb0-b9a2-ed17d2e708c8",
@@ -373,7 +443,9 @@
       "room_id": "ICU-02",
       "action": "view_alert",
       "resource": "alert:ICU-02-5036",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "aeb196859edaeeaf61307bb15fa0e8fb12a2f8591ea31fafc0f6d5a712f513db",
+      "record_hash": "e71c6e09c10c9917283afb41c5bd1db8757f597b9453161de6fe3018f695b87d"
     },
     {
       "event_id": "78e21103-c14b-4510-82c1-9aa9b6d75031",
@@ -384,7 +456,9 @@
       "room_id": "ICU-08",
       "action": "view_alert",
       "resource": "alert:ICU-08-1990",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "e71c6e09c10c9917283afb41c5bd1db8757f597b9453161de6fe3018f695b87d",
+      "record_hash": "a7b7c0151709c95fa836b3893786f026b7f17679e83ab3210cdc41ee12e8d5a4"
     },
     {
       "event_id": "2dd96b62-0942-43fb-b6d3-e87988ebd524",
@@ -395,7 +469,9 @@
       "room_id": "CARD-01",
       "action": "view_pose",
       "resource": "pose:CARD-01",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "a7b7c0151709c95fa836b3893786f026b7f17679e83ab3210cdc41ee12e8d5a4",
+      "record_hash": "861114e9981d19a39e553aa6fac72a2bf0c1b424dee6a30f46e183c3e7c9f8b0"
     },
     {
       "event_id": "588262d5-c751-459f-85b9-0d8c39f90f81",
@@ -406,7 +482,9 @@
       "room_id": "ICU-10",
       "action": "view_pose",
       "resource": "pose:ICU-10",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "861114e9981d19a39e553aa6fac72a2bf0c1b424dee6a30f46e183c3e7c9f8b0",
+      "record_hash": "d2e23bbdba483bde4807a5ea617dbd67de04c7d9fad04f01c02340197f9f50c5"
     },
     {
       "event_id": "853a7037-f262-476d-b283-02c18a29110d",
@@ -417,7 +495,9 @@
       "room_id": "CARD-10",
       "action": "view_alert",
       "resource": "alert:CARD-10-9505",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "d2e23bbdba483bde4807a5ea617dbd67de04c7d9fad04f01c02340197f9f50c5",
+      "record_hash": "af2f8081a030d9aced05ca8110790d049cbd1d8320c4f3bee24b49fc518950a2"
     },
     {
       "event_id": "c196c5c2-ff2e-4c17-9d4c-712e801b43bf",
@@ -428,7 +508,9 @@
       "room_id": "ORTHO-06",
       "action": "view_alert",
       "resource": "alert:ORTHO-06-1574",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "af2f8081a030d9aced05ca8110790d049cbd1d8320c4f3bee24b49fc518950a2",
+      "record_hash": "a5aef4d521712320e73adc398cc5f33818c6c73b909f3741b260aa5788e4c67e"
     },
     {
       "event_id": "cabc1222-d948-44ac-a4bd-7a6328c0d4ae",
@@ -439,7 +521,9 @@
       "room_id": "CARD-09",
       "action": "view_pose",
       "resource": "pose:CARD-09",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "a5aef4d521712320e73adc398cc5f33818c6c73b909f3741b260aa5788e4c67e",
+      "record_hash": "51ccd23fc83cd92de8f060aa8f5ec1aeec2bc689247e5cd6da31dea676aba815"
     },
     {
       "event_id": "16535f4c-3953-4168-a7ff-25b9b3257dda",
@@ -450,7 +534,9 @@
       "room_id": "NEURO-09",
       "action": "view_alert",
       "resource": "alert:NEURO-09-9498",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "51ccd23fc83cd92de8f060aa8f5ec1aeec2bc689247e5cd6da31dea676aba815",
+      "record_hash": "f12a9e52d5336fde3e42db75ff4ed0eb628d518fa4608ccc23c8f0e88aec999e"
     },
     {
       "event_id": "b8edb5e1-e484-4550-aebf-1fce69155cca",
@@ -461,7 +547,9 @@
       "room_id": "ICU-06",
       "action": "view_pose",
       "resource": "pose:ICU-06",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "f12a9e52d5336fde3e42db75ff4ed0eb628d518fa4608ccc23c8f0e88aec999e",
+      "record_hash": "8fa19f019fa8a719a7172ee85a46674bed269e0d114434063c1cd5fa400e28c7"
     },
     {
       "event_id": "741af215-7354-493c-a141-c6d163522556",
@@ -472,7 +560,9 @@
       "room_id": "NEURO-09",
       "action": "view_alert",
       "resource": "alert:NEURO-09-5591",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "8fa19f019fa8a719a7172ee85a46674bed269e0d114434063c1cd5fa400e28c7",
+      "record_hash": "22fc1a8d593bd42c7309ea371263f4234c9f00f9df9a24bfeeec8b6ecfd47882"
     },
     {
       "event_id": "e8f37d7e-e327-4967-a023-ecd532668377",
@@ -483,7 +573,9 @@
       "room_id": "ICU-03",
       "action": "view_alert",
       "resource": "alert:ICU-03-3070",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "22fc1a8d593bd42c7309ea371263f4234c9f00f9df9a24bfeeec8b6ecfd47882",
+      "record_hash": "569d99377fdd9c125860bb57cb157dc9c1096b9858cb9d03b36797af7a4837cb"
     },
     {
       "event_id": "919dcc0f-8ccd-480c-a076-256001b8d526",
@@ -494,7 +586,9 @@
       "room_id": "ORTHO-02",
       "action": "view_pose",
       "resource": "pose:ORTHO-02",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "569d99377fdd9c125860bb57cb157dc9c1096b9858cb9d03b36797af7a4837cb",
+      "record_hash": "f44c07d3ba2354e1adc7d401fb38a8e4f9c13e4736d4843b35b4ad167444562e"
     },
     {
       "event_id": "cbf8f01a-80ad-424a-a11b-2b6da715a0fb",
@@ -505,7 +599,9 @@
       "room_id": "NEURO-08",
       "action": "view_pose",
       "resource": "pose:NEURO-08",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "f44c07d3ba2354e1adc7d401fb38a8e4f9c13e4736d4843b35b4ad167444562e",
+      "record_hash": "569dd98a610f891b0dbecc0d3184177b6d560b16ce7197545981d93f10b27a97"
     },
     {
       "event_id": "76b58cc1-57d5-4e43-b1ba-e498d1c778e6",
@@ -516,7 +612,9 @@
       "room_id": "ICU-03",
       "action": "view_alert",
       "resource": "alert:ICU-03-6933",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "569dd98a610f891b0dbecc0d3184177b6d560b16ce7197545981d93f10b27a97",
+      "record_hash": "ad5b528343484520f8d2f9f37d5adaa0503868f72cffc09c692e20be49845596"
     },
     {
       "event_id": "3473f51f-fb7a-4b3b-a6bd-134853935c55",
@@ -527,7 +625,9 @@
       "room_id": "ORTHO-01",
       "action": "view_alert",
       "resource": "alert:ORTHO-01-2314",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "ad5b528343484520f8d2f9f37d5adaa0503868f72cffc09c692e20be49845596",
+      "record_hash": "b5ff47fe2d3e108bf98025f8e6b57fc832db6100e193b22af7646b51ee0b19a2"
     },
     {
       "event_id": "d17f17d2-ddbc-4ddd-b8d0-c65d1955bf31",
@@ -538,7 +638,9 @@
       "room_id": "ICU-04",
       "action": "view_alert",
       "resource": "alert:ICU-04-9387",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "b5ff47fe2d3e108bf98025f8e6b57fc832db6100e193b22af7646b51ee0b19a2",
+      "record_hash": "be187b8c74bceed3d85eb7728e21582c5936528ac4aeaffca9857143641ef863"
     },
     {
       "event_id": "b7b8b1a0-ec9a-4dc8-a440-f745cc5dcd5f",
@@ -549,7 +651,9 @@
       "room_id": "NEURO-01",
       "action": "view_pose",
       "resource": "pose:NEURO-01",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "be187b8c74bceed3d85eb7728e21582c5936528ac4aeaffca9857143641ef863",
+      "record_hash": "a7e87ba626afba6a9537cafa05bb24bf968dc3013ae4ae9f2827407898eba97b"
     },
     {
       "event_id": "e665559b-3e06-4750-b69a-9ad71f9ca6ce",
@@ -560,7 +664,9 @@
       "room_id": "ORTHO-11",
       "action": "view_alert",
       "resource": "alert:ORTHO-11-1689",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "a7e87ba626afba6a9537cafa05bb24bf968dc3013ae4ae9f2827407898eba97b",
+      "record_hash": "ee468a9ee60c54f1c72b9c40a7b1fd9a28466e2e66662697399b34d68844b7f0"
     },
     {
       "event_id": "fa342b15-167c-462e-bb01-996463e5a05b",
@@ -571,7 +677,9 @@
       "room_id": "NEURO-02",
       "action": "view_pose",
       "resource": "pose:NEURO-02",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "ee468a9ee60c54f1c72b9c40a7b1fd9a28466e2e66662697399b34d68844b7f0",
+      "record_hash": "b698afec11e9bef2e2dc5c236d22e19dabb7783142ba03e5d1d51fcfdba00a5a"
     },
     {
       "event_id": "ca71067b-fa0c-41f6-8975-fcdb4f52d3fe",
@@ -582,7 +690,9 @@
       "room_id": "ICU-06",
       "action": "view_pose",
       "resource": "pose:ICU-06",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "b698afec11e9bef2e2dc5c236d22e19dabb7783142ba03e5d1d51fcfdba00a5a",
+      "record_hash": "c9de828f550c769c7cdf2fbfad4c09032a1e12b82612cd43d5705c36946e8005"
     },
     {
       "event_id": "e8f51608-430a-4631-9205-6395eea93b6f",
@@ -593,7 +703,9 @@
       "room_id": "CARD-08",
       "action": "view_alert",
       "resource": "alert:CARD-08-8925",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "c9de828f550c769c7cdf2fbfad4c09032a1e12b82612cd43d5705c36946e8005",
+      "record_hash": "a12c5430e5a8e3142c3ee8237a24485d4a9e806756cb53c564da57f0b9d77939"
     },
     {
       "event_id": "5937c1f0-0401-42fc-9b14-a009b7e06d03",
@@ -604,7 +716,9 @@
       "room_id": "ORTHO-09",
       "action": "view_alert",
       "resource": "alert:ORTHO-09-7360",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "a12c5430e5a8e3142c3ee8237a24485d4a9e806756cb53c564da57f0b9d77939",
+      "record_hash": "77594a1bacd8e0595ac13381d9967c5575b3a9a0dc61d8a828f9f7d5ba0db2d0"
     },
     {
       "event_id": "70dee693-0981-4bb6-9530-959b813547e2",
@@ -615,7 +729,9 @@
       "room_id": "NEURO-10",
       "action": "view_alert",
       "resource": "alert:NEURO-10-2542",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "77594a1bacd8e0595ac13381d9967c5575b3a9a0dc61d8a828f9f7d5ba0db2d0",
+      "record_hash": "f4daabc95699d90010faa8216078b1fbfa458701ea411cc2ee2917f51c9f1d5f"
     },
     {
       "event_id": "c4aaf35a-6be1-4cde-8ce0-96585790db4f",
@@ -626,7 +742,9 @@
       "room_id": "NEURO-01",
       "action": "view_pose",
       "resource": "pose:NEURO-01",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "f4daabc95699d90010faa8216078b1fbfa458701ea411cc2ee2917f51c9f1d5f",
+      "record_hash": "9d2bc99a6a452c2e4ffcf47f8547a6fdb20f1b366ea3198b563eccc6db7462fb"
     },
     {
       "event_id": "0745e6cf-eb75-4412-bcc9-5bc246773aad",
@@ -637,7 +755,9 @@
       "room_id": "CARD-04",
       "action": "view_alert",
       "resource": "alert:CARD-04-7040",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "9d2bc99a6a452c2e4ffcf47f8547a6fdb20f1b366ea3198b563eccc6db7462fb",
+      "record_hash": "cf658bccdb6a5eee0f7b1aaf77bee75f7dd9b7891265d31414372fd7f4f6d520"
     },
     {
       "event_id": "106607dc-de17-4009-8f23-cf2037e2265e",
@@ -648,7 +768,9 @@
       "room_id": "CARD-02",
       "action": "view_pose",
       "resource": "pose:CARD-02",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "cf658bccdb6a5eee0f7b1aaf77bee75f7dd9b7891265d31414372fd7f4f6d520",
+      "record_hash": "c920073231cb84d8c828e08a0f8a459c8cd22aa99f8a0e275843d2a21139dce9"
     },
     {
       "event_id": "2c42eeac-08fc-4878-8cc3-9dd26dcea371",
@@ -659,7 +781,9 @@
       "room_id": "NEURO-05",
       "action": "view_pose",
       "resource": "pose:NEURO-05",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "c920073231cb84d8c828e08a0f8a459c8cd22aa99f8a0e275843d2a21139dce9",
+      "record_hash": "dcfce195d6f0fe257389f37a5c88c288f31cd35ffd87c83c844011dbab8c7ad3"
     },
     {
       "event_id": "c9b433b5-afc3-4ec0-95c2-d7f4887aae6a",
@@ -670,7 +794,9 @@
       "room_id": "NEURO-12",
       "action": "view_alert",
       "resource": "alert:NEURO-12-1245",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "dcfce195d6f0fe257389f37a5c88c288f31cd35ffd87c83c844011dbab8c7ad3",
+      "record_hash": "eac1328d7a3bdbb06953e31a4e3b3d414fe092085a901f6a597e3ed4b3a3b687"
     },
     {
       "event_id": "evt-alert-view-001",
@@ -681,7 +807,9 @@
       "room_id": "ICU-03",
       "action": "view_alert",
       "resource": "alert:ICU-03-fall-0001",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "eac1328d7a3bdbb06953e31a4e3b3d414fe092085a901f6a597e3ed4b3a3b687",
+      "record_hash": "25a201cc6a1ab7f438e37ad54544c722fe86f67c20bd317b9ab694fda537b7d1"
     },
     {
       "event_id": "evt-alert-view-002",
@@ -692,7 +820,9 @@
       "room_id": "ICU-03",
       "action": "view_pose",
       "resource": "pose:ICU-03",
-      "prev_hash": null
+      "incident_id": null,
+      "prev_hash": "25a201cc6a1ab7f438e37ad54544c722fe86f67c20bd317b9ab694fda537b7d1",
+      "record_hash": "36b55b7e4433790d80e2fe3d0cb0ef07f88b68b094cc6bd9b4f915a4caeb6b9e"
     }
   ]
 }

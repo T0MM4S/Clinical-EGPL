@@ -27,12 +27,14 @@ def test_log_access_event_writes_exact_keys_in_order_and_returns_none(tmp_path):
     line = p.read_text().strip()
     rec = json.loads(line)
     assert list(rec) == ["event_id", "timestamp", "actor_id", "role", "assigned_ward",
-                         "room_id", "action", "resource", "prev_hash"]
+                         "room_id", "action", "resource", "incident_id", "prev_hash", "record_hash"]
     assert list(rec) == list(KEYS)
+    hashes = {k: rec.pop(k) for k in ("prev_hash", "record_hash")}
     assert rec == {"event_id": "evt-1", "timestamp": "2026-01-12T09:00:00Z", "actor_id": "u-1",
                    "role": "nurse", "assigned_ward": "ICU", "room_id": "ICU-03", "action": "view_alert",
-                   "resource": "alert:ICU-03-1001", "prev_hash": None}
-    assert '"prev_hash": null' in line
+                   "resource": "alert:ICU-03-1001", "incident_id": None}
+    assert hashes["prev_hash"] == "0" * 64 and len(hashes["record_hash"]) == 64
+    assert '"incident_id": null' in line
 
 
 def test_log_access_event_appends_and_stamps_utc_time_by_default(tmp_path):
@@ -82,7 +84,9 @@ def test_generator_writes_exactly_n_valid_unique_sorted_events(tmp_path, breach)
     generate_synthetic_access_log(str(p), 200, 42, breach=breach)
     recs = read(p)
     assert len(recs) == 200
-    assert all(list(r) == list(KEYS) and r["prev_hash"] is None for r in recs)
+    assert all(list(r) == list(KEYS) and r["incident_id"] is None for r in recs)
+    assert recs[0]["prev_hash"] == "0" * 64
+    assert all(b["prev_hash"] == a["record_hash"] for a, b in zip(recs, recs[1:]))
     assert len({r["event_id"] for r in recs}) == 200
     assert [ts(r) for r in recs] == sorted(ts(r) for r in recs)
     assert all(r["action"] in ALLOWED_ACTIONS for r in recs)

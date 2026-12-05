@@ -103,7 +103,11 @@ def test_audit_checkpoint_never_contains_raw_video(tmp_path, uri):
     d = export(tmp_path, uri, "insider_breach")
     events = load(d, "04_audit.json")["events"]
     assert not any("video" in e["resource"] for e in events)
-    assert all(e["prev_hash"] is None for e in events)
+    assert events[0]["prev_hash"] == "0" * 64
+    assert all(b["prev_hash"] == a["record_hash"] for a, b in zip(events, events[1:]))
+    chain = load(d, "04_audit.json")["hash_chain"]
+    assert chain == {"algorithm": "sha256", "genesis": "0" * 64, "valid": True,
+                     "verified_count": len(events), "broken_at_event_id": None}
 
 
 def test_export_is_byte_for_byte_deterministic(tmp_path):

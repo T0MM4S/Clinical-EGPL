@@ -47,3 +47,8 @@ Record keys, in order: `event_id, timestamp, actor_id, role, assigned_ward, room
 - Task 2: Ruling: a read that stops before the container's reported frame count raises `ValueError` (truncated). Containers that report 0 or an inexact count skip the check. If wrong, a codec with an inflated frame count would reject good video; the mp4v clips used here report exact counts.
 - Task 2: Ruling: any failure deletes `output_path`, including a file that existed before the call, so a failed run never leaves stale landmarks that look current. If wrong, a caller who relied on keeping the old file after a failed re-extract loses it.
 - Task 2: absorbed deferred minors 1, 2, 3 and 5. Mutation checks (guard removed) fail the truncation and NaN tests.
+- Task 3: Ruling: `record_hash = SHA-256(prev_hash + canonical_json)`; the previous hash is inside the digest so each record is bound to its position — if wrong, only the verifier and tests change.
+- Task 3: Ruling: `chain_status` reaches the incident builder by `report.py` calling `verify_audit_chain` directly and passing the dict on (Task 5); `detect.py` runs its own check in Task 4 for the synthetic meta-tamper match.
+- Task 3: Ruling: `log_access_event` refuses to append to a log whose last record has no `record_hash` (ValueError), so a legacy or broken log cannot be silently extended.
+- Task 3: the chain follows file order, not timestamp order; scenario alert-view events are appended after the sorted generator output and remain valid.
+- Task 3: migrated test_audit key/schema assertions and test_report audit assertions; scenarios and checkpoints regenerated; the byte-for-byte drift tests pass.

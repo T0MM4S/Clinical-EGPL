@@ -2,10 +2,17 @@
 
 The log records WHO touched WHAT and WHEN. The only resources are alerts and
 pose data; raw video does not exist in this system and is refused here too.
-`prev_hash` is a placeholder (always null) reserved for SHA-256 hash chaining in Phase 2.
+
+Every record is hash-chained: `record_hash = SHA-256(prev_hash + canonical_json)` where
+canonical_json covers every field except `prev_hash` and `record_hash`, and the first record's
+`prev_hash` is GENESIS_HASH ("0" * 64). `verify_audit_chain` detects casual edits, interior
+deletions and reordering. It cannot stop someone with write access recomputing the chain, and
+it cannot see deletion of the final record without an external anchor (docs/THREAT_MODEL.md).
+Appends assume a single writer.
 
 All data produced by the generator is fabricated: synthetic actors, wards and rooms.
 """
+import hashlib
 import json
 import random
 import uuid
@@ -13,7 +20,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 KEYS = ("event_id", "timestamp", "actor_id", "role", "assigned_ward",
-        "room_id", "action", "resource", "prev_hash")
+        "room_id", "action", "resource", "incident_id", "prev_hash", "record_hash")
+GENESIS_HASH = "0" * 64
 ALLOWED_ACTIONS = ("view_alert", "view_pose")
 
 # Ward ids are prefix-free on purpose: the off-ward Sigma rule uses
@@ -37,12 +45,60 @@ def _check_resource(resource: str) -> None:
         raise ValueError(f"raw video is never an auditable resource: {resource!r}")
 
 
+def _canonical_json(payload: dict) -> str:
+    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def _record_hash(record: dict, prev_hash: str) -> str:
+    payload = {k: v for k, v in record.items() if k not in ("prev_hash", "record_hash")}
+    return hashlib.sha256((prev_hash + _canonical_json(payload)).encode("utf-8")).hexdigest()
+
+
+def _build_record(prev_hash, event_id, timestamp, actor_id, role, assigned_ward, room_id, action,
+                  resource, incident_id=None) -> dict:
+    """The one place a log record is constructed and chained (logger and generator both use it)."""
+    record = {
+        "event_id": event_id,
+        "timestamp": timestamp,
+        "actor_id": actor_id,
+        "role": role,
+        "assigned_ward": assigned_ward,
+        "room_id": room_id,
+        "action": action,
+        "resource": resource,
+        "incident_id": incident_id,
+    }
+    record["prev_hash"] = prev_hash
+    record["record_hash"] = _record_hash(record, prev_hash)
+    return record
+
+
+def _tail_hash(path: Path) -> str:
+    """record_hash of the last record in the file, or GENESIS_HASH for a missing or empty file."""
+    if not path.exists():
+        return GENESIS_HASH
+    last = None
+    for line in path.read_text().splitlines():
+        if line.strip():
+            last = line
+    if last is None:
+        return GENESIS_HASH
+    try:
+        tail = json.loads(last)["record_hash"]
+    except (ValueError, KeyError, TypeError) as exc:
+        raise ValueError(f"{path}: last record is not hash-chained; refusing to extend a broken chain") from exc
+    if not isinstance(tail, str) or not tail:
+        raise ValueError(f"{path}: last record has no record_hash; refusing to extend a broken chain")
+    return tail
+
+
 def log_access_event(log_path, event_id, actor_id, role, assigned_ward, room_id, action, resource,
-                     timestamp=None) -> None:
-    """Append one access event to a JSONL file.
+                     timestamp=None, incident_id=None) -> None:
+    """Append one hash-chained access event to a JSONL file.
 
     The timestamp is the current UTC time unless one is given (the synthetic generator
-    and the tests pass fixed times so their output is reproducible).
+    and the tests pass fixed times so their output is reproducible). `incident_id` is
+    always written, as null unless given.
     """
     if not isinstance(event_id, str) or not event_id.strip():
         raise ValueError("event_id is required and must be a non-empty string")
@@ -53,19 +109,49 @@ def log_access_event(log_path, event_id, actor_id, role, assigned_ward, room_id,
         timestamp = datetime.now(timezone.utc)
     if isinstance(timestamp, datetime):
         timestamp = _iso(timestamp)
-    record = {
-        "event_id": event_id,
-        "timestamp": timestamp,
-        "actor_id": actor_id,
-        "role": role,
-        "assigned_ward": assigned_ward,
-        "room_id": room_id,
-        "action": action,
-        "resource": resource,
-        "prev_hash": None,
-    }
-    with open(log_path, "a") as f:
+    path = Path(log_path)
+    record = _build_record(_tail_hash(path), event_id, timestamp, actor_id, role, assigned_ward,
+                           room_id, action, resource, incident_id)
+    with open(path, "a") as f:
         f.write(json.dumps(record) + "\n")
+
+
+def verify_audit_chain(log_path: str) -> dict:
+    """Check every record's hash and its link to the previous record.
+
+    Returns {"valid", "verified_count", "broken_at_event_id"}. The first record that fails
+    stops the walk: verified_count is the number of records before it and broken_at_event_id
+    is its event_id. A record missing record_hash, or with a null prev_hash (a legacy
+    un-chained record), fails closed. An empty file is valid. A line that is not a JSON
+    object raises ValueError naming its 1-based line number.
+    """
+    path = Path(log_path)
+    if not path.is_file():
+        raise FileNotFoundError(f"Access log not found: {path}")
+    expected_prev = GENESIS_HASH
+    verified = 0
+    with open(path) as f:
+        for line_no, line in enumerate(f, start=1):
+            if not line.strip():
+                continue
+            try:
+                record = json.loads(line)
+            except ValueError as exc:
+                raise ValueError(f"{path}: line {line_no}: unreadable event ({exc})") from exc
+            if not isinstance(record, dict):
+                raise ValueError(f"{path}: line {line_no}: unreadable event (not a JSON object)")
+            stored_prev, stored_hash = record.get("prev_hash"), record.get("record_hash")
+            ok = (
+                isinstance(stored_prev, str) and isinstance(stored_hash, str)
+                and stored_prev == expected_prev
+                and stored_hash == _record_hash(record, stored_prev)
+            )
+            if not ok:
+                return {"valid": False, "verified_count": verified,
+                        "broken_at_event_id": record.get("event_id")}
+            expected_prev = stored_hash
+            verified += 1
+    return {"valid": True, "verified_count": verified, "broken_at_event_id": None}
 
 
 def _actors():
@@ -115,18 +201,11 @@ def generate_synthetic_access_log(log_path, n_events, seed, breach=False) -> Non
                            f"alert:{room}-{rng.randint(1000, 9999)}"))
 
     events.sort(key=lambda e: e[0])
-    path = Path(log_path)
-    with open(path, "w") as f:
-        for i, (when, a, room, action, resource) in enumerate(events):
-            record = {
-                "event_id": str(uuid.UUID(int=rng.getrandbits(128), version=4)),
-                "timestamp": _iso(when),
-                "actor_id": a["actor_id"],
-                "role": a["role"],
-                "assigned_ward": a["ward"],
-                "room_id": room,
-                "action": action,
-                "resource": resource,
-                "prev_hash": None,
-            }
+    prev = GENESIS_HASH
+    with open(Path(log_path), "w") as f:
+        for when, a, room, action, resource in events:
+            event_id = str(uuid.UUID(int=rng.getrandbits(128), version=4))
+            record = _build_record(prev, event_id, _iso(when), a["actor_id"], a["role"], a["ward"],
+                                   room, action, resource)
+            prev = record["record_hash"]
             f.write(json.dumps(record) + "\n")

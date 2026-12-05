@@ -16,6 +16,7 @@ from sigma.collection import SigmaCollection
 from sigma.correlations import SigmaCorrelationRule
 
 from src import classify as classify_mod
+from src.audit import GENESIS_HASH, verify_audit_chain
 from src.classify import classify_fall
 from src.detect import run_sigma_rules
 from src.evaluate import EXPERIMENT_NAME, evaluate_run
@@ -111,7 +112,7 @@ def _read_log(path: Path) -> list:
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
 
 
-def _audit_doc(name, events: list) -> dict:
+def _audit_doc(name, events: list, chain_status: dict) -> dict:
     stamps = sorted(e["timestamp"] for e in events)
     return {
         "stage": "audit", "scenario": name,
@@ -121,7 +122,7 @@ def _audit_doc(name, events: list) -> dict:
         "first_timestamp": stamps[0] if stamps else None,
         "last_timestamp": stamps[-1] if stamps else None,
         "raw_video_resources": sum("video" in e["resource"].lower() for e in events),
-        "hash_chain": "placeholder: prev_hash is null; SHA-256 chaining is Phase 2",
+        "hash_chain": {"algorithm": "sha256", "genesis": GENESIS_HASH, **chain_status},
         "events": events,
     }
 
@@ -196,7 +197,8 @@ def export_checkpoints(scenario_name: str, output_dir: str, scenarios_dir=None, 
     classify_doc, predicted = _classify_doc(scenario_name, paths["pose"], fps)
     evaluate_doc = _evaluate_doc(scenario_name, meta, predicted, extract["duration_s"], tracking_uri)
     events = _read_log(paths["log"])
-    audit_doc = _audit_doc(scenario_name, events)
+    chain_status = verify_audit_chain(str(paths["log"]))
+    audit_doc = _audit_doc(scenario_name, events, chain_status)
     detect_doc = _detect_doc(scenario_name, paths["log"], events, rules_dir)
     report = _report_doc(scenario_name, meta, classify_doc, evaluate_doc, audit_doc, detect_doc)
 
