@@ -1,0 +1,28 @@
+# Single source of truth for rule -> MITRE ATT&CK technique and rule -> recommended analyst action.
+# Read by src/rule_catalog.py (used by src/investigate.py) and checked against docs/THREAT_MODEL.md
+# and detection-rules/*.yml by tests, so the three cannot drift apart.
+rules:
+  - title: Off-Ward Access To Patient Monitoring Data
+    file: off_ward_access.yml
+    level: medium
+    mitre_id: T1078
+    mitre_name: Valid Accounts
+    action: Ask the actor's charge nurse whether the access was clinically justified; if not, review the actor's other access in the incident timeline and escalate to security.
+  - title: Bulk Telemetry Exfiltration By One Account
+    file: bulk_telemetry_exfiltration.yml
+    level: high
+    mitre_id: T1213
+    mitre_name: Data from Information Repositories
+    action: Suspend the account's access to monitoring data pending review, preserve the audit log, and review everything the account viewed in the window.
+  - title: Repeated Break-Glass Access By One Account
+    file: break_glass_abuse.yml
+    level: high
+    mitre_id: T1548
+    mitre_name: Abuse Elevation Control Mechanism
+    action: Require the actor to document the emergency for each override and have a clinical lead review every break-glass access in the window.
+  - title: Audit Log Chain Integrity Failure
+    file: audit_tamper_or_telemetry_drop.yml
+    level: critical
+    mitre_id: T1070
+    mitre_name: Indicator Removal
+    action: Treat the log as untrusted from the broken record onward, restore it from the last verified copy, and open a security investigation into who had write access.
