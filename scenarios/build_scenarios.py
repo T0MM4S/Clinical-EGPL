@@ -26,7 +26,7 @@ SCENARIOS = {
                        "and an on-ward nurse views it. Normal access traffic raises no security rule.",
         "ground_truth_fall": True,
         "pose": lambda: fx.fall(fps=FPS),
-        "log": {"n_events": 60, "seed": 11, "breach": False, "alert_views": True},
+        "log": {"n_events": 60, "seed": 11, "breach_mode": "none", "alert_views": True},
     },
     "adl_near_miss": {
         "title": "A near-miss that is correctly ignored",
@@ -34,7 +34,7 @@ SCENARIOS = {
                        "torso stays upright, so the lying-down condition never holds and no alert is raised.",
         "ground_truth_fall": False,
         "pose": lambda: fx.quick_sit(fps=FPS),
-        "log": {"n_events": 60, "seed": 12, "breach": False, "alert_views": False},
+        "log": {"n_events": 60, "seed": 12, "breach_mode": "none", "alert_views": False},
     },
     "insider_breach": {
         "title": "An insider pulls alerts they should not see",
@@ -42,7 +42,7 @@ SCENARIOS = {
                        "wards and pulls 30 alerts in 150 seconds. Two Sigma rules catch it.",
         "ground_truth_fall": True,
         "pose": lambda: fx.fall(fps=FPS),
-        "log": {"n_events": 200, "seed": 42, "breach": True, "alert_views": False},
+        "log": {"n_events": 200, "seed": 42, "breach_mode": "insider", "alert_views": False},
     },
 }
 
@@ -55,7 +55,7 @@ def build(out_dir) -> None:
         fx.write_pose_csv(d / "pose.csv", spec["pose"]())
         log = d / "access_log.jsonl"
         cfg = spec["log"]
-        generate_synthetic_access_log(str(log), cfg["n_events"], cfg["seed"], breach=cfg["breach"])
+        generate_synthetic_access_log(str(log), cfg["n_events"], cfg["seed"], breach_mode=cfg["breach_mode"])
         if cfg["alert_views"]:
             when = BASE_DAY + timedelta(hours=9, seconds=20)
             for i, action in enumerate(("view_alert", "view_pose")):

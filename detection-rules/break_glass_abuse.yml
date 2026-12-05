@@ -1,0 +1,37 @@
+title: Single Break-Glass Access
+id: 0e3ede2d-6a1f-4a55-94f9-6cadb6995422
+name: break_glass_event
+status: experimental
+description: Base rule for the repeated break-glass correlation. Not reported on its own.
+author: Patient Safety AI Lab (synthetic demo)
+date: 2026-12-05
+logsource:
+    category: access_log
+    product: patient_safety_lab
+detection:
+    selection:
+        action: break_glass
+    condition: selection
+level: informational
+---
+title: Repeated Break-Glass Access By One Account
+id: c8dbdef6-e09c-46b8-8f05-74b2c539f5e0
+status: experimental
+description: >
+    One account used the emergency override (break_glass) 5 or more times within an hour. Break-glass
+    exists for emergencies, so repeated use looks like a misused or shared credential. The threshold is
+    above the largest normal count on synthetic traffic. A single abusive override is not caught.
+author: Patient Safety AI Lab (synthetic demo)
+date: 2026-12-05
+correlation:
+    type: event_count
+    rules:
+        - break_glass_event
+    group-by:
+        - actor_id
+    timespan: 1h
+    condition:
+        gte: 5
+falsepositives:
+    - A mass-casualty event where several overrides in an hour are legitimate
+level: high

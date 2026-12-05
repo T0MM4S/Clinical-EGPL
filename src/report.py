@@ -34,7 +34,10 @@ CAVEATS = [
     "per-patient-day rate.",
     "The Sigma rules are tested on logs this lab generated itself. That shows the rule logic works, "
     "not real-world coverage.",
-    "The bulk-pull rule counts only view_alert events, so a bulk pull of view_pose data would not be caught.",
+    "The bulk-exfiltration rule counts alert and pose views together with a threshold calibrated on this "
+    "lab's own synthetic traffic; a slow pull that stays under the threshold would not be caught.",
+    "The audit hash chain detects edited, reordered or interior-deleted records. It does not detect deletion "
+    "of the final record, or a rewrite that recomputes the chain.",
     "This is a demonstration of method, not an assessment of any company's systems.",
 ]
 
@@ -131,9 +134,13 @@ def _detect_doc(name, log_path: Path, events: list, rules_dir: Path) -> dict:
     by_id = {e["event_id"]: e for e in events}
     matches = []
     for m in run_sigma_rules(str(log_path), str(rules_dir)):
-        e = by_id[m["event_id"]]
-        matches.append({**m, "timestamp": e["timestamp"], "actor_id": e["actor_id"],
-                        "assigned_ward": e["assigned_ward"], "room_id": e["room_id"], "action": e["action"]})
+        e = by_id.get(m["event_id"])
+        if e is None:       # synthetic event (e.g. meta-tamper): not a line in the raw log
+            matches.append({**m, "synthetic": True, "timestamp": None, "actor_id": None,
+                            "assigned_ward": None, "room_id": None, "action": None})
+        else:
+            matches.append({**m, "synthetic": False, "timestamp": e["timestamp"], "actor_id": e["actor_id"],
+                            "assigned_ward": e["assigned_ward"], "room_id": e["room_id"], "action": e["action"]})
     rules = [
         {
             "title": r.title, "id": str(r.id),

@@ -1,20 +1,28 @@
 """Stage 5 (detect): run real Sigma rules (pySigma) over the JSONL access log.
 
 Returns one record per rule match: {"rule_title", "event_id", "matched": True}.
+Before matching, the log's hash chain is verified; if it fails, one synthetic event
+(event_id "meta-tamper", action "chain_integrity_failure") is added so a rule can report it.
 Non-matches are not listed, so an empty list means nothing was detected.
 For a correlation rule the event_id is the event that tipped it over its threshold,
 and a burst is reported once, not once per extra event.
 """
 import json
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from sigma.collection import SigmaCollection
+
+from src.audit import verify_audit_chain
 from sigma.correlations import SigmaCorrelationRule
 from sigma.exceptions import SigmaError
 from sigma.matching import Event, EventLogSource, SigmaMatcher
 
 LOGSOURCE = EventLogSource(category="access_log", product="patient_safety_lab")
+
+
+META_TAMPER_ID = "meta-tamper"
+_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
 
 def _load_events(log_path: Path) -> list:
@@ -26,6 +34,8 @@ def _load_events(log_path: Path) -> list:
             try:
                 record = json.loads(line)
                 when = datetime.fromisoformat(record["timestamp"].replace("Z", "+00:00"))
+                if not isinstance(record.get("event_id"), str) or not record["event_id"].strip():
+                    raise ValueError("event_id is missing or empty")
                 if when.tzinfo is None:
                     raise ValueError("timestamp has no timezone; use UTC such as 2026-01-12T09:00:00Z")
             except (ValueError, KeyError, TypeError, AttributeError) as exc:
@@ -37,6 +47,17 @@ def _load_events(log_path: Path) -> list:
             events.append(Event(timestamp=when, logsource=LOGSOURCE, data={**record, "room_ward": ward}))
     events.sort(key=lambda e: e.timestamp)   # correlation needs chronological order
     return events
+
+
+def _meta_tamper_event(events: list, broken_at: str) -> Event:
+    """The synthetic event for a broken chain, stamped one second after the latest real event."""
+    when = (events[-1].timestamp if events else _EPOCH) + timedelta(seconds=1)
+    return Event(timestamp=when, logsource=LOGSOURCE, data={
+        "event_id": META_TAMPER_ID, "timestamp": when.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "actor_id": "system", "role": "system", "assigned_ward": "", "room_id": "", "room_ward": "",
+        "action": "chain_integrity_failure", "resource": "audit_log", "incident_id": None,
+        "broken_at_event_id": broken_at,
+    })
 
 
 def run_sigma_rules(log_path: str, rules_dir: str) -> list[dict]:
@@ -51,12 +72,15 @@ def run_sigma_rules(log_path: str, rules_dir: str) -> list[dict]:
         if not collection.rules:
             raise ValueError(f"no Sigma rules found in {rules_dir}")
         output_ids = {rule.id for rule in collection.get_output_rules()}
-        events = _load_events(log_path)
+        events = _load_events(log_path)          # validates every line first (line-numbered errors)
+        chain = verify_audit_chain(str(log_path))
+        if not chain["valid"]:
+            events.append(_meta_tamper_event(events, str(chain["broken_at_event_id"])))
         matches = SigmaMatcher(collection).bulk_match(events)
     except SigmaError as exc:
         raise ValueError(f"invalid Sigma rule set in {rules_dir}: {exc}") from exc
 
-    results, seen, reported_windows = [], set(), {}
+    results, seen, reported_windows = [], set(), {}      # identity-based: distinct events may share an event_id
     for match in matches:
         rule = match.rule
         if rule.id not in output_ids:      # base rules used only by a correlation stay silent
@@ -64,16 +88,16 @@ def run_sigma_rules(log_path: str, rules_dir: str) -> list[dict]:
         title = rule.title
         if isinstance(rule, SigmaCorrelationRule):
             group = (rule.id, tuple(sorted((match.group_values or {}).items())))
-            window = {e.data["event_id"] for e in match.events}
+            window = {id(e) for e in match.events}
             if window & reported_windows.get(group, set()):
                 continue                   # same burst, one more event: already reported
             reported_windows.setdefault(group, set()).update(window)
             trigger = max(match.events, key=lambda e: e.timestamp)
-            event_ids = [trigger.data["event_id"]]
+            triggers = [trigger]
         else:
-            event_ids = [e.data["event_id"] for e in match.events]
-        for event_id in event_ids:
-            if (title, event_id) not in seen:
-                seen.add((title, event_id))
-                results.append({"rule_title": title, "event_id": event_id, "matched": True})
+            triggers = list(match.events)
+        for e in triggers:
+            if (title, id(e)) not in seen:
+                seen.add((title, id(e)))
+                results.append({"rule_title": title, "event_id": e.data["event_id"], "matched": True})
     return results

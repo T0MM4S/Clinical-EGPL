@@ -1,0 +1,21 @@
+title: Audit Log Chain Integrity Failure
+id: 7febcd08-f7ef-47a7-9d52-0eaed17822b9
+status: experimental
+description: >
+    The access log's SHA-256 hash chain does not verify: a record was edited, deleted from the
+    middle, or reordered. The event is synthesised by the detection stage (action
+    chain_integrity_failure); it is not a line in the log. Scope is chain integrity only. Deleting
+    the final record, or a rewrite that recomputes the chain, is not detected (docs/THREAT_MODEL.md).
+    Heartbeat-gap detection is Phase 3.
+author: Patient Safety AI Lab (synthetic demo)
+date: 2026-12-05
+logsource:
+    category: access_log
+    product: patient_safety_lab
+detection:
+    selection:
+        action: chain_integrity_failure
+    condition: selection
+falsepositives:
+    - A log file truncated or rotated by an operator without re-anchoring
+level: critical

@@ -87,10 +87,10 @@ def test_generator_and_logger_share_one_record_builder(tmp_path):
     assert gen.read_bytes() == replay.read_bytes()
 
 
-@pytest.mark.parametrize("breach", [False, True])
-def test_generated_logs_always_verify(tmp_path, breach):
+@pytest.mark.parametrize("mode", ["none", "insider"])
+def test_generated_logs_always_verify(tmp_path, mode):
     p = tmp_path / "g.jsonl"
-    generate_synthetic_access_log(str(p), 200, 42, breach=breach)
+    generate_synthetic_access_log(str(p), 200, 42, breach_mode=mode)
     assert verify_audit_chain(str(p)) == {"valid": True, "verified_count": 200, "broken_at_event_id": None}
 
 

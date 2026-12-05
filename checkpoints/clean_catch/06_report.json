@@ -17,7 +17,8 @@
     "Each scenario evaluates one clip. That illustrates the pipeline stage; it is not a detector accuracy claim.",
     "false_alarms_per_hour is false alarms per hour of the footage supplied. It is not a clinical per-patient-day rate.",
     "The Sigma rules are tested on logs this lab generated itself. That shows the rule logic works, not real-world coverage.",
-    "The bulk-pull rule counts only view_alert events, so a bulk pull of view_pose data would not be caught.",
+    "The bulk-exfiltration rule counts alert and pose views together with a threshold calibrated on this lab's own synthetic traffic; a slow pull that stays under the threshold would not be caught.",
+    "The audit hash chain detects edited, reordered or interior-deleted records. It does not detect deletion of the final record, or a rewrite that recomputes the chain.",
     "This is a demonstration of method, not an assessment of any company's systems."
   ],
   "reproduce": [

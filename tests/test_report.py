@@ -68,12 +68,14 @@ def test_insider_breach_is_caught_by_both_rules(tmp_path, uri):
     assert det["n_matches"] == 36
     assert det["matches_by_rule"] == {
         "Off-Ward Access To Patient Monitoring Data": 35,
-        "Bulk Alert Pull By One Account": 1,
+        "Bulk Telemetry Exfiltration By One Account": 1,
     }
     assert {m["actor_id"] for m in det["matches"]} == {"u-nurse-01"}
     assert all({"rule_title", "event_id", "matched", "timestamp", "room_id", "action"} <= set(m)
                for m in det["matches"])
-    assert {r["title"] for r in det["rules"]} == set(det["matches_by_rule"])
+    from src.rule_catalog import load_catalog
+    assert {r["title"] for r in det["rules"]} >= set(load_catalog())      # all four reportable rules are listed
+    assert set(det["matches_by_rule"]) <= {r["title"] for r in det["rules"]}
 
 
 def test_checkpoints_match_direct_pipeline_calls(tmp_path, uri):
@@ -163,6 +165,19 @@ def test_committed_checkpoints_match_a_fresh_export(tmp_path):
             assert committed.read_bytes() == (tmp_path / "fresh" / name / f).read_bytes(), (name, f)
 
 
-def test_report_caveats_state_the_bulk_rule_only_counts_alert_views(tmp_path, uri):
-    d = export(tmp_path, uri, "insider_breach")
-    assert any("view_pose" in c and "bulk" in c.lower() for c in load(d, "06_report.json")["caveats"])
+def test_report_caveats_state_the_calibration_and_chain_limits(tmp_path, uri):
+    caveats = load(export(tmp_path, uri, "insider_breach"), "06_report.json")["caveats"]
+    assert any("calibrated" in c and "synthetic" in c for c in caveats)
+    assert any("final record" in c and "recomputes" in c for c in caveats)
+
+
+def test_detect_doc_tolerates_a_synthetic_match_that_is_not_in_the_raw_log(tmp_path):
+    """meta-tamper is injected by detect.py, so it has no line in the JSONL; enrichment must not KeyError."""
+    from src.audit import generate_synthetic_access_log
+    from src.report import DEFAULT_RULES_DIR, _detect_doc, _read_log
+    log = tmp_path / "t.jsonl"
+    generate_synthetic_access_log(str(log), 60, 5, breach_mode="audit_tamper")
+    doc = _detect_doc("audit_tamper", log, _read_log(log), DEFAULT_RULES_DIR)
+    synth = [m for m in doc["matches"] if m["synthetic"]]
+    assert [m["event_id"] for m in synth] == ["meta-tamper"]
+    assert doc["matches_by_rule"] == {"Audit Log Chain Integrity Failure": 1} and doc["verdict"] == "alert"

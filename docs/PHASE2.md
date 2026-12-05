@@ -52,3 +52,10 @@ Record keys, in order: `event_id, timestamp, actor_id, role, assigned_ward, room
 - Task 3: Ruling: `log_access_event` refuses to append to a log whose last record has no `record_hash` (ValueError), so a legacy or broken log cannot be silently extended.
 - Task 3: the chain follows file order, not timestamp order; scenario alert-view events are appended after the sorted generator output and remain valid.
 - Task 3: migrated test_audit key/schema assertions and test_report audit assertions; scenarios and checkpoints regenerated; the byte-for-byte drift tests pass.
+- Task 4: Ruling: one combined bulk rule (alerts + pose views, gte 20 in 5 min) instead of separate thresholds; the calibration test shows the largest normal burst on 30 seeds at 200 and 1000 events stays under 20 — if wrong, a very busy real ward would need separate per-action thresholds.
+- Task 4: Ruling: break-glass threshold is gte 5 in 1 hour, set above the calibrated normal maximum (test across 30 seeds, two sizes) — if wrong, calibration on real traffic would move it.
+- Task 4: Ruling: charge nurses cross wards in 25% of normal events so the exemption is exercised; every oracle that counts off-ward events excludes charge_nurse.
+- Task 4: Ruling: `breach` was removed outright (not deprecated) in favour of `breach_mode`; per-mode minimums are in `BREACH_MIN_EVENTS` (insider 35, bulk_exfil 30, break_glass 8, audit_tamper 5).
+- Task 4: Ruling: the audit_tamper generator edits the middle record's `actor_id` after hashing; the rest of the chain stays internally consistent, so verification fails at exactly that record.
+- Task 4: Ruling: `detect.py` rejects a log line with no `event_id` (ValueError naming the line) and dedupes matches by event identity, so two distinct events sharing an `event_id` are both reported (deferred minor 4). `report.py` enriches matches by `event_id` first-occurrence; synthetic matches get `synthetic: true` and null fields.
+- Task 4: precision and recall of 1.0 against injected labels is by construction (synthetic generator vs rules); the caveats say so and it is not a performance claim.

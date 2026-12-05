@@ -5,7 +5,9 @@ description: >
     A clinician viewed alerts or pose data for a room that is not on their assigned ward.
     Room ids look like "<WARD>-<NN>". The log parser derives room_ward from room_id and the rule
     requires it to equal assigned_ward, so a blank or mismatched assigned_ward is flagged.
-    Matching is case-insensitive, as Sigma string matching is.
+    Matching is case-insensitive, as Sigma string matching is. Only charge_nurse is exempt; every
+    other role (nurse, physician, virtual_sitter, secops_admin) is subject to the rule. Only
+    view_alert and view_pose are selected: break_glass is governed by break_glass_abuse.yml.
 author: Patient Safety AI Lab (synthetic demo)
 date: 2026-12-04
 logsource:
@@ -18,7 +20,9 @@ detection:
             - view_pose
     same_ward:
         room_ward|fieldref: assigned_ward
-    condition: selection and not same_ward
+    exempt_role:
+        role: charge_nurse
+    condition: selection and not same_ward and not exempt_role
 falsepositives:
     - Float-pool or covering staff whose ward assignment has not been updated yet
     - Rapid-response staff who legitimately attend any ward

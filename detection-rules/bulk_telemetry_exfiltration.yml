@@ -1,0 +1,40 @@
+title: Telemetry View
+id: 84112444-738e-4bfa-9b45-00003202a24e
+name: telemetry_view
+status: experimental
+description: Base rule for the bulk-exfiltration correlation. Not reported on its own.
+author: Patient Safety AI Lab (synthetic demo)
+date: 2026-12-05
+logsource:
+    category: access_log
+    product: patient_safety_lab
+detection:
+    selection:
+        action:
+            - view_alert
+            - view_pose
+    condition: selection
+level: informational
+---
+title: Bulk Telemetry Exfiltration By One Account
+id: 05082dd1-1404-4c9a-accf-c985e5224b24
+status: experimental
+description: >
+    One account viewed 20 or more alerts or pose records, combined, within 5 minutes. The threshold
+    sits above the largest normal burst measured on this lab's synthetic traffic
+    (tests/test_audit.py::test_calibration_clean_traffic_stays_under_rule_thresholds), so it says
+    nothing about real clinical traffic. A slow scrape under the threshold is not caught.
+author: Patient Safety AI Lab (synthetic demo)
+date: 2026-12-05
+correlation:
+    type: event_count
+    rules:
+        - telemetry_view
+    group-by:
+        - actor_id
+    timespan: 5m
+    condition:
+        gte: 20
+falsepositives:
+    - A clinician reviewing a backlog of alerts after a system outage
+level: high
