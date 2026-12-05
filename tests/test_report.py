@@ -209,3 +209,20 @@ def test_insider_incident_in_the_checkpoint_names_mitre_and_actions(tmp_path, ur
     assert inc["severity"] == "high" and inc["affected_actor_ids"] == ["u-nurse-01"]
     assert {r["mitre_id"] for r in inc["rules"]} == {"T1078", "T1213"}
     assert inc["incident_id"].startswith("INC-") and inc["recommended_actions"]
+
+
+def test_detect_doc_rules_are_sorted_by_title_then_id_regardless_of_load_order(tmp_path, monkeypatch):
+    """Directory listing order differs between operating systems; the checkpoint must not."""
+    import sigma.collection as sc
+    from src.audit import generate_synthetic_access_log
+    from src.report import DEFAULT_RULES_DIR, _detect_doc, _read_log
+    log = tmp_path / "c.jsonl"
+    generate_synthetic_access_log(str(log), 30, 1)
+    real = sc.SigmaCollection.get_output_rules
+
+    def reversed_rules(self):
+        return list(reversed(list(real(self))))
+
+    monkeypatch.setattr(sc.SigmaCollection, "get_output_rules", reversed_rules)
+    rules = _detect_doc("x", log, _read_log(log), DEFAULT_RULES_DIR)["rules"]
+    assert [(r["title"], r["id"]) for r in rules] == sorted((r["title"], r["id"]) for r in rules)

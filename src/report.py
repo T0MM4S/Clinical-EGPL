@@ -154,6 +154,7 @@ def _detect_doc(name, log_path: Path, events: list, rules_dir: Path, chain_statu
         }
         for r in SigmaCollection.load_ruleset([rules_dir]).get_output_rules()
     ]
+    rules.sort(key=lambda r: (r["title"], r["id"]))     # file listing order differs per OS; the output must not
     return {
         "stage": "detect", "scenario": name, "engine": "pySigma SigmaMatcher",
         "rules": rules,

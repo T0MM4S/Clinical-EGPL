@@ -1,0 +1,52 @@
+name: security-ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # the history scan needs every commit
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install pinned dependencies
+        run: |
+          pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Tests with coverage
+        env:
+          MLFLOW_DISABLE_AGENT_HINT: "1"
+        run: |
+          python -m pytest -q --cov=src --cov-report=term-missing
+
+      # Medium severity and above fail the build (-ll). Low-severity notes are reported only.
+      - name: Static security scan (bandit)
+        run: |
+          bandit -r src -ll
+
+      # No --ignore-vuln allowlist: the pinned dependencies had no known advisories when this was
+      # written. If one appears, upgrade the pin, or add an ignore here with a dated justification.
+      - name: Dependency audit (pip-audit)
+        run: |
+          pip-audit -r requirements.txt
+
+      # The forbidden names live in a repository secret (or variable) named FORBIDDEN_NAMES, comma or
+      # newline separated. They are never written in this file. Fork pull requests cannot read secrets,
+      # so the scan is skipped for them; the same check runs on the maintainer's push.
+      - name: Forbidden-name scan (files, paths, commit messages, authors)
+        if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+        env:
+          FORBIDDEN_NAMES: ${{ secrets.FORBIDDEN_NAMES || vars.FORBIDDEN_NAMES }}
+        run: |
+          bash scripts/scan_forbidden.sh

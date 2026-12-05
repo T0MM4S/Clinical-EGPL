@@ -64,3 +64,22 @@ Record keys, in order: `event_id, timestamp, actor_id, role, assigned_ward, room
 - Task 5: Ruling: the timeline is every matched event plus any event by an affected actor within ±5 minutes of a matched event, deduplicated and sorted by timestamp then event_id; synthetic matches appear as `synthetic: true` entries (null timestamp) at the end. Affected actors come from real matched events only.
 - Task 5: Ruling: `incident_id` is `INC-` plus the first 12 hex of a SHA-256 over the matched rule titles and event ids, so it is deterministic and byte-for-byte exports stay reproducible. The audit log's `incident_id` field stays null in generated logs; nothing writes it back.
 - Task 5: the fourth scenario `audit_tamper` was added to the builder, `SCENARIOS`, committed checkpoints and the parametrized report tests.
+- Task 6: Ruling: the model stays committed (5.8 MB) and `models/README.md` was corrected to say so; `.gitignore` never listed it. A fresh clone and the CI runner need no download step. If wrong, a licence or size concern would mean switching to a documented manual download.
+- Task 6: Ruling: CI runs Python 3.13, bandit at `-ll` (medium and above; one low-severity note is reported but does not fail), and `pip-audit -r requirements.txt` with no ignore list, because the pinned runtime dependencies had no known advisories on 2026-12-05. If wrong, a new advisory fails CI until the pin is upgraded or an ignore is added with a justification.
+- Task 6: Ruling: the forbidden-name scan (`scripts/scan_forbidden.sh`) reads names from `$FORBIDDEN_NAMES` (secret, falling back to a repository variable). It fails closed (exit 2) on an empty list, never prints a name (only paths, line numbers, short hashes), and scans tracked file contents, tracked paths, and every commit's message, author and committer across all refs. The workflow skips it only for fork pull requests, which cannot read secrets. If wrong, the secret must be set before the first CI run or the step fails.
+- Task 6: history was checked before any push: all commits carry the author and committer `T0MM4S <T0MM4S@users.noreply.github.com>`, and no forbidden string appears in any file or message, so no `git filter-repo` rewrite was needed. Nothing has been pushed.
+
+## Self-review checklist (author only; no independent reviewer was run)
+
+| Check | Result |
+| --- | --- |
+| Full suite | 323 passed |
+| Drift tests (committed inputs and checkpoints match a fresh build) | pass |
+| Exactly six checkpoints per scenario, four scenarios | pass |
+| Zero raw-video persistence, `raw_frames_persisted == 0` | pass |
+| `bandit -r src -ll` | no medium or high findings |
+| `pip-audit -r requirements.txt` | no known vulnerabilities |
+| Forbidden-name scan over files, paths and all commits | clean |
+| No remaining `breach=` callers | only the test asserting it is refused |
+| Threat model rule table, files and MITRE ids match `docs/rule_catalog.yml` | enforced by test |
+| Precision and recall of 1.0 on injected labels | by construction on synthetic data; stated in the caveats |
