@@ -10,6 +10,7 @@
     "access_events": 62,
     "security_verdict": "clear",
     "security_matches": 0,
+    "incident_severity": null,
     "raw_frames_persisted": 0
   },
   "caveats": [

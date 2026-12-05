@@ -1,4 +1,4 @@
-"""Regenerate the three scenario inputs under scenarios/<name>/ (all fabricated, deterministic).
+"""Regenerate the four scenario inputs under scenarios/<name>/ (all fabricated, deterministic).
 
     python scenarios/build_scenarios.py            # rewrites scenarios/ in place
 
@@ -43,6 +43,15 @@ SCENARIOS = {
         "ground_truth_fall": True,
         "pose": lambda: fx.fall(fps=FPS),
         "log": {"n_events": 200, "seed": 42, "breach_mode": "insider", "alert_views": False},
+    },
+    "audit_tamper": {
+        "title": "The audit log is edited after the fact",
+        "description": "The same fall is detected, but one record in the access log was changed after it "
+                       "was written. The hash chain no longer verifies, so a critical rule fires. This is "
+                       "tamper evidence for edits and interior deletions, not tamper proof.",
+        "ground_truth_fall": True,
+        "pose": lambda: fx.fall(fps=FPS),
+        "log": {"n_events": 60, "seed": 13, "breach_mode": "audit_tamper", "alert_views": False},
     },
 }
 

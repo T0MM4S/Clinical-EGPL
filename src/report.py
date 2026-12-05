@@ -20,9 +20,10 @@ from src.audit import GENESIS_HASH, verify_audit_chain
 from src.classify import classify_fall
 from src.detect import run_sigma_rules
 from src.evaluate import EXPERIMENT_NAME, evaluate_run
+from src.investigate import build_incident
 
 ROOT = Path(__file__).resolve().parent.parent
-SCENARIOS = ("clean_catch", "adl_near_miss", "insider_breach")
+SCENARIOS = ("clean_catch", "adl_near_miss", "insider_breach", "audit_tamper")
 DEFAULT_SCENARIOS_DIR = ROOT / "scenarios"
 DEFAULT_RULES_DIR = ROOT / "detection-rules"
 
@@ -130,10 +131,13 @@ def _audit_doc(name, events: list, chain_status: dict) -> dict:
     }
 
 
-def _detect_doc(name, log_path: Path, events: list, rules_dir: Path) -> dict:
-    by_id = {e["event_id"]: e for e in events}
+def _detect_doc(name, log_path: Path, events: list, rules_dir: Path, chain_status: dict | None = None) -> dict:
+    by_id = {}
+    for e in events:
+        by_id.setdefault(e["event_id"], e)       # first occurrence enriches; detect reports every duplicate
+    raw = run_sigma_rules(str(log_path), str(rules_dir))
     matches = []
-    for m in run_sigma_rules(str(log_path), str(rules_dir)):
+    for m in raw:
         e = by_id.get(m["event_id"])
         if e is None:       # synthetic event (e.g. meta-tamper): not a line in the raw log
             matches.append({**m, "synthetic": True, "timestamp": None, "actor_id": None,
@@ -156,6 +160,7 @@ def _detect_doc(name, log_path: Path, events: list, rules_dir: Path) -> dict:
         "n_matches": len(matches),
         "matches_by_rule": dict(Counter(m["rule_title"] for m in matches)),
         "verdict": "alert" if matches else "clear",
+        "incident": build_incident(raw, events, chain_status),
         "matches": matches,
     }
 
@@ -178,6 +183,7 @@ def _report_doc(name, meta, classify_doc, evaluate_doc, audit_doc, detect_doc) -
             "access_events": audit_doc["n_events"],
             "security_verdict": detect_doc["verdict"],
             "security_matches": detect_doc["n_matches"],
+            "incident_severity": detect_doc["incident"]["severity"] if detect_doc["incident"] else None,
             "raw_frames_persisted": 0,
         },
         "caveats": CAVEATS,
@@ -206,7 +212,7 @@ def export_checkpoints(scenario_name: str, output_dir: str, scenarios_dir=None, 
     events = _read_log(paths["log"])
     chain_status = verify_audit_chain(str(paths["log"]))
     audit_doc = _audit_doc(scenario_name, events, chain_status)
-    detect_doc = _detect_doc(scenario_name, paths["log"], events, rules_dir)
+    detect_doc = _detect_doc(scenario_name, paths["log"], events, rules_dir, chain_status)
     report = _report_doc(scenario_name, meta, classify_doc, evaluate_doc, audit_doc, detect_doc)
 
     out = Path(output_dir) / scenario_name

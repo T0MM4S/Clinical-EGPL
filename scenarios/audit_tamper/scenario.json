@@ -1,0 +1,8 @@
+{
+  "name": "audit_tamper",
+  "title": "The audit log is edited after the fact",
+  "description": "The same fall is detected, but one record in the access log was changed after it was written. The hash chain no longer verifies, so a critical rule fires. This is tamper evidence for edits and interior deletions, not tamper proof.",
+  "ground_truth_fall": true,
+  "fps": 10,
+  "data_source": "synthetic_pose_fixture"
+}

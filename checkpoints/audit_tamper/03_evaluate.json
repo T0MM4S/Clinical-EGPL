@@ -1,0 +1,17 @@
+{
+  "sensitivity": 1.0,
+  "specificity": null,
+  "false_alarms_per_hour": 0.0,
+  "tp": 1,
+  "fp": 0,
+  "tn": 0,
+  "fn": 0,
+  "n_clips": 1,
+  "footage_seconds": 4.4,
+  "stage": "evaluate",
+  "scenario": "audit_tamper",
+  "ground_truth_fall": true,
+  "predicted_fall": true,
+  "mlflow_experiment": "patient-safety-ai-lab",
+  "caveat": "One synthetic clip. Rates that need both classes are null. This illustrates the evaluation stage; it is not a measured accuracy."
+}

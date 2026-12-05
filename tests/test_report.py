@@ -29,8 +29,8 @@ def load(d, fname):
     return json.loads((d / fname).read_text())
 
 
-def test_scenarios_are_the_three_named_ones():
-    assert tuple(SCENARIOS) == ("clean_catch", "adl_near_miss", "insider_breach")
+def test_scenarios_are_the_four_named_ones():
+    assert tuple(SCENARIOS) == ("clean_catch", "adl_near_miss", "insider_breach", "audit_tamper")
 
 
 @pytest.mark.parametrize("name", SCENARIOS)
@@ -181,3 +181,31 @@ def test_detect_doc_tolerates_a_synthetic_match_that_is_not_in_the_raw_log(tmp_p
     synth = [m for m in doc["matches"] if m["synthetic"]]
     assert [m["event_id"] for m in synth] == ["meta-tamper"]
     assert doc["matches_by_rule"] == {"Audit Log Chain Integrity Failure": 1} and doc["verdict"] == "alert"
+
+
+def test_audit_tamper_story(tmp_path, uri):
+    d = export(tmp_path, uri, "audit_tamper")
+    det = load(d, "05_detect.json")
+    assert det["verdict"] == "alert"
+    assert det["matches_by_rule"] == {"Audit Log Chain Integrity Failure": 1}
+    assert det["incident"]["severity"] == "critical"
+    assert det["incident"]["chain_status"]["valid"] is False
+    chain = load(d, "04_audit.json")["hash_chain"]
+    assert chain["valid"] is False and chain["broken_at_event_id"] == det["incident"]["chain_status"]["broken_at_event_id"]
+    assert load(d, "06_report.json")["summary"]["incident_severity"] == "critical"
+
+
+@pytest.mark.parametrize("name", SCENARIOS)
+def test_incident_is_present_exactly_when_a_rule_matched(tmp_path, uri, name):
+    d = export(tmp_path, uri, name)
+    det = load(d, "05_detect.json")
+    assert (det["incident"] is not None) == (det["n_matches"] > 0)
+    rep = load(d, "06_report.json")
+    assert rep["summary"]["incident_severity"] == (det["incident"]["severity"] if det["incident"] else None)
+
+
+def test_insider_incident_in_the_checkpoint_names_mitre_and_actions(tmp_path, uri):
+    inc = load(export(tmp_path, uri, "insider_breach"), "05_detect.json")["incident"]
+    assert inc["severity"] == "high" and inc["affected_actor_ids"] == ["u-nurse-01"]
+    assert {r["mitre_id"] for r in inc["rules"]} == {"T1078", "T1213"}
+    assert inc["incident_id"].startswith("INC-") and inc["recommended_actions"]

@@ -10,6 +10,7 @@
     "access_events": 200,
     "security_verdict": "alert",
     "security_matches": 36,
+    "incident_severity": "high",
     "raw_frames_persisted": 0
   },
   "caveats": [

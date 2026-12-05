@@ -35,5 +35,6 @@
   "n_matches": 0,
   "matches_by_rule": {},
   "verdict": "clear",
+  "incident": null,
   "matches": []
 }
