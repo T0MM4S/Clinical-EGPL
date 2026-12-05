@@ -42,3 +42,8 @@ Record keys, in order: `event_id, timestamp, actor_id, role, assigned_ward, room
 
 ## Rulings (SDD ledger)
 
+- Task 2: Ruling: `verify_model` was replaced by `verify_model_digest(model_path, expected_sha256) -> None` and not kept as a wrapper — the amendment asks for one verifier, and nothing else called the old name — if wrong, an external caller of `verify_model` breaks (none in this repo).
+- Task 2: Ruling: TOCTOU is closed, not just fail-closed. The detector reads the model once, hashes those bytes, and passes the same bytes to `PoseLandmarker` through `model_asset_buffer`, so the file cannot change between check and load. Covered by `test_detector_loads_verified_bytes_not_the_path`. If wrong, a mediapipe version without buffer loading would need a verified temp file instead.
+- Task 2: Ruling: a read that stops before the container's reported frame count raises `ValueError` (truncated). Containers that report 0 or an inexact count skip the check. If wrong, a codec with an inflated frame count would reject good video; the mp4v clips used here report exact counts.
+- Task 2: Ruling: any failure deletes `output_path`, including a file that existed before the call, so a failed run never leaves stale landmarks that look current. If wrong, a caller who relied on keeping the old file after a failed re-extract loses it.
+- Task 2: absorbed deferred minors 1, 2, 3 and 5. Mutation checks (guard removed) fail the truncation and NaN tests.

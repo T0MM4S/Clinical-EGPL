@@ -106,3 +106,141 @@ def test_video_mode_timestamps_strictly_increase(tmp_path):
     ts = detector.timestamps
     assert len(ts) == 5
     assert all(b > a for a, b in zip(ts, ts[1:]))
+
+
+# ---- Phase 2 Task 2: model integrity and extract hardening ----
+
+import hashlib
+import math
+
+
+def _sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def test_verify_model_digest_accepts_matching_file(tmp_path):
+    from src.extract import verify_model_digest
+    f = tmp_path / "m.task"
+    f.write_bytes(b"abc")
+    assert verify_model_digest(str(f), _sha(b"abc")) is None
+
+
+def test_verify_model_digest_missing_file_raises_file_not_found(tmp_path):
+    from src.extract import verify_model_digest
+    with pytest.raises(FileNotFoundError):
+        verify_model_digest(str(tmp_path / "nope.task"), _sha(b"abc"))
+
+
+def test_verify_model_digest_mismatch_names_expected_and_actual(tmp_path):
+    from src.extract import verify_model_digest
+    f = tmp_path / "m.task"
+    f.write_bytes(b"abc")
+    expected = _sha(b"something else")
+    with pytest.raises(ValueError) as exc:
+        verify_model_digest(str(f), expected)
+    assert expected in str(exc.value) and _sha(b"abc") in str(exc.value)
+
+
+def test_verify_model_is_gone_so_there_is_one_verifier():
+    import src.extract as ex
+    assert not hasattr(ex, "verify_model")
+
+
+def test_detector_resolves_model_path_at_call_time(tmp_path, monkeypatch):
+    from src.extract import PoseLandmarkerDetector
+    fake = tmp_path / "fake.task"
+    fake.write_bytes(b"not the real model")
+    monkeypatch.setattr("src.extract.MODEL_PATH", fake)
+    with pytest.raises(ValueError, match="SHA-256"):
+        PoseLandmarkerDetector()
+
+
+def test_detector_loads_verified_bytes_not_the_path(tmp_path, monkeypatch):
+    """Fail closed AND close the check/load gap: the landmarker is built from the bytes that were hashed."""
+    import src.extract as ex
+    seen = {}
+
+    class FakeOptions:
+        def __init__(self, base_options, running_mode, num_poses):
+            seen["base"] = base_options
+
+    class FakeLandmarker:
+        @staticmethod
+        def create_from_options(options):
+            return object()
+
+    from mediapipe.tasks.python import vision
+    monkeypatch.setattr(vision, "PoseLandmarkerOptions", FakeOptions)
+    monkeypatch.setattr(vision, "PoseLandmarker", FakeLandmarker)
+    ex.PoseLandmarkerDetector()
+    base = seen["base"]
+    assert base.model_asset_path is None
+    assert hashlib.sha256(base.model_asset_buffer).hexdigest() == MODEL_SHA256
+
+
+def test_nan_landmarks_become_zero_visibility_rows(tmp_path):
+    class NanDetector:
+        def detect(self, frame_bgr, timestamp_ms):
+            return [(float("nan"), 0.5, 0.0, 0.9)] + [(0.5, 0.5, 0.0, 0.9)] * 32
+
+    video = make_test_video(tmp_path / "c.mp4", n_frames=2)
+    out = tmp_path / "o.csv"
+    extract_pose_sequence(str(video), str(out), detector=NanDetector())
+    df = pd.read_csv(out)
+    assert df[["x", "y", "z", "visibility"]].map(math.isfinite).all().all()
+    assert df["visibility"].eq(0.0).all()
+
+
+def test_failure_removes_a_preexisting_output_file(tmp_path):
+    out = tmp_path / "o.csv"
+    out.write_text("stale,data\n")
+    with pytest.raises(FileNotFoundError):
+        extract_pose_sequence(str(tmp_path / "missing.mp4"), str(out), detector=NoPoseDetector())
+    assert not out.exists()
+
+
+def test_failure_in_detector_removes_preexisting_output_and_temp(tmp_path):
+    class Boom:
+        def detect(self, frame_bgr, timestamp_ms):
+            raise RuntimeError("boom")
+
+    video = make_test_video(tmp_path / "c.mp4", n_frames=2)
+    out = tmp_path / "o.csv"
+    out.write_text("stale\n")
+    with pytest.raises(RuntimeError):
+        extract_pose_sequence(str(video), str(out), detector=Boom())
+    assert set(os.listdir(tmp_path)) == {"c.mp4"}
+
+
+def test_truncated_video_is_an_error_not_a_short_success(tmp_path):
+    """A read that stops early must not be reported as a complete extraction."""
+    from unittest import mock
+    import cv2 as _cv2
+    video = make_test_video(tmp_path / "c.mp4", n_frames=6)
+    out = tmp_path / "o.csv"
+    real = _cv2.VideoCapture
+
+    class Flaky:
+        def __init__(self, p):
+            self._c = real(p)
+            self._n = 0
+
+        def isOpened(self):
+            return self._c.isOpened()
+
+        def get(self, prop):
+            return self._c.get(prop)
+
+        def read(self):
+            self._n += 1
+            if self._n > 3:
+                return False, None
+            return self._c.read()
+
+        def release(self):
+            self._c.release()
+
+    with mock.patch("src.extract.cv2.VideoCapture", Flaky):
+        with pytest.raises(ValueError, match="truncated|expected"):
+            extract_pose_sequence(str(video), str(out), detector=NoPoseDetector())
+    assert not out.exists()
