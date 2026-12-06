@@ -133,3 +133,16 @@ def test_output_has_no_external_references(tmp_path):
     build_bundle(str(CHECKPOINTS), str(out))
     html = BLOCK.sub("", out.read_text())
     assert not re.search(r"https?://|fetch\(|<script[^>]+src=|<link[^>]+href=", html)
+
+
+def test_parity_fixture_hash_is_python_computed(tmp_path):
+    from src.audit import _record_hash
+    out = tmp_path / "o.html"
+    build_bundle(str(CHECKPOINTS), str(out))
+    fx = bundle_of(out.read_text())["parity_fixture"]
+    rec = fx["record"]
+    assert rec["prev_hash"] == "0" * 64
+    assert all(v is None or isinstance(v, str) for v in rec.values())
+    assert fx["record_hash"] == _record_hash(rec, rec["prev_hash"])
+    blob = "".join(v for v in rec.values() if isinstance(v, str))
+    assert any(c in blob for c in ('"', "\\", "\n", "\U0001F600")) and any(ord(c) > 127 for c in blob)

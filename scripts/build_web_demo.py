@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from src.audit import GENESIS_HASH, _record_hash  # noqa: E402
 from src.rule_catalog import CATALOG_PATH, load_catalog  # noqa: E402
 
 SCENARIOS = ("clean_catch", "adl_near_miss", "insider_breach", "audit_tamper")
@@ -44,6 +45,23 @@ def _load_stage(checkpoints_dir: Path, scenario: str, stage: str) -> dict:
     return doc
 
 
+def _parity_fixture() -> dict:
+    """One fixed record (strings and nulls only) hashed by Python; web/chain.js must reproduce the hash."""
+    record = {
+        "event_id": "parity-0001",
+        "timestamp": "2026-01-12T08:00:00Z",
+        "actor_id": "u-caf\u00e9-\u4e2d",
+        "role": "nurse",
+        "assigned_ward": "ICU",
+        "room_id": "ICU-01",
+        "action": "view_alert",
+        "resource": 'alert:"q" back\\slash\nnewline \U0001F600',
+        "incident_id": None,
+        "prev_hash": GENESIS_HASH,
+    }
+    return {"record": record, "record_hash": _record_hash(record, record["prev_hash"])}
+
+
 def _embed(obj) -> str:
     """JSON that is safe inside a <script> block: '<' and the JS line separators are escaped."""
     text = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
@@ -62,6 +80,7 @@ def build_bundle(checkpoints_dir, output_path, template_path=None) -> None:
         "scenario_order": list(SCENARIOS),
         "scenarios": scenarios,
         "rule_catalog": list(load_catalog(CATALOG_PATH).values()),
+        "parity_fixture": _parity_fixture(),
     }
     tpl_path = Path(template_path) if template_path else (DEFAULT_TEMPLATE if DEFAULT_TEMPLATE.is_file() else None)
     template = tpl_path.read_text(encoding="utf-8") if tpl_path else MINIMAL_TEMPLATE
