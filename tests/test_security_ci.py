@@ -184,3 +184,14 @@ def test_threat_model_states_the_tamper_scope_and_genesis_and_exemption():
     assert "recomputing the chain" in doc and "trailing record" in doc
     assert ("Only `charge_nurse` is exempt from `off_ward_access.yml`; every other role "
             "(nurse, physician, virtual_sitter, secops_admin) is subject to it.") in doc
+
+
+def test_workflow_installs_the_system_libraries_mediapipe_needs_before_running_tests():
+    """The runner image has no libEGL; importing mediapipe fails with 'libEGL.so.1: cannot open shared object file'."""
+    steps = workflow()["jobs"]["security"]["steps"]
+    runs = [s.get("run", "") for s in steps]
+    apt = next(i for i, r in enumerate(runs) if "apt-get install" in r)
+    tests = next(i for i, r in enumerate(runs) if "pytest" in r)
+    assert apt < tests
+    assert "libegl1" in runs[apt] and "libgles2" in runs[apt]
+    assert "apt-get update" in runs[apt]

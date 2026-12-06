@@ -20,6 +20,12 @@ jobs:
           python-version: "3.13"
           cache: pip
 
+      # MediaPipe's native library needs EGL/GLES, which the runner image does not include.
+      - name: Install system libraries for MediaPipe
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libegl1 libgles2
+
       - name: Install pinned dependencies
         run: |
           pip install -r requirements.txt -r requirements-dev.txt
