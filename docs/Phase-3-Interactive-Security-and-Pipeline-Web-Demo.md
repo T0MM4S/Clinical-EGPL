@@ -166,3 +166,7 @@ No `Co-Authored-By`, `AI session trailers`, "Generated with" or session-URL line
 10. **Tamper simulation on any scenario.** The user clicks a block, then "Tamper" changes that record's `actor_id` in an
     in-memory copy and re-runs the real client-side verification, so the break is detected by the same code that checks
     the real data, never drawn by decree. `audit_tamper` ships already broken (from the Python build).
+11. **Execution.** Task 1 and Task 5 are done by the lead in one context (Task 1 is small and mechanical; Task 5 needs the
+    whole picture for the visual pass). Tasks 2 to 4 run as three parallel subagents on disjoint files. No per-task reviewer
+    subagent runs, because an independent reviewer audits the exported bundle, diff, tests and history before anything is
+    pushed. The lead runs every test itself before each commit.

@@ -1,0 +1,86 @@
+"""Build web/index.html: the page shell plus every scenario's real checkpoint JSON, embedded inline.
+
+    python scripts/build_web_demo.py [--checkpoints DIR] [--out PATH] [--template PATH]
+
+The data goes into one <script id="bundle-data" type="application/json"> block, so the page needs no
+fetch() and no server-side data. This is build-time tooling only; the shipped page is plain HTML/CSS/JS.
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from src.rule_catalog import CATALOG_PATH, load_catalog  # noqa: E402
+
+SCENARIOS = ("clean_catch", "adl_near_miss", "insider_breach", "audit_tamper")
+STAGES = ("01_extract", "02_classify", "03_evaluate", "04_audit", "05_detect", "06_report")
+MARKER = "<!--BUNDLE_DATA-->"
+DEFAULT_TEMPLATE = ROOT / "web" / "template.html"
+MINIMAL_TEMPLATE = (
+    '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+    "<title>Clinical edge privacy lab</title>\n</head>\n<body>\n<div id=\"app\"></div>\n"
+    f"{MARKER}\n</body>\n</html>\n"
+)
+
+
+def _load_stage(checkpoints_dir: Path, scenario: str, stage: str) -> dict:
+    path = checkpoints_dir / scenario / f"{stage}.json"
+    if not path.is_file():
+        raise FileNotFoundError(f"missing checkpoint for scenario {scenario!r}, stage {stage}: {path}")
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        raise ValueError(f"malformed checkpoint {scenario}/{stage}: not valid JSON ({exc})") from exc
+    if not isinstance(doc, dict):
+        raise ValueError(f"malformed checkpoint {scenario}/{stage}: expected a JSON object")
+    if doc.get("scenario") != scenario or doc.get("stage") != stage.split("_", 1)[1]:
+        raise ValueError(
+            f"malformed checkpoint {scenario}/{stage}: says scenario={doc.get('scenario')!r} "
+            f"stage={doc.get('stage')!r}"
+        )
+    return doc
+
+
+def _embed(obj) -> str:
+    """JSON that is safe inside a <script> block: '<' and the JS line separators are escaped."""
+    text = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+    return text.replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+
+
+def build_bundle(checkpoints_dir, output_path, template_path=None) -> None:
+    """Read all six checkpoints of all four scenarios plus the rule catalog; write one HTML file.
+
+    Raises FileNotFoundError (naming the scenario and stage) for a missing checkpoint and ValueError for a
+    malformed one. Nothing is written unless every input is valid.
+    """
+    checkpoints_dir, output_path = Path(checkpoints_dir), Path(output_path)
+    scenarios = {s: {st: _load_stage(checkpoints_dir, s, st) for st in STAGES} for s in SCENARIOS}
+    bundle = {
+        "scenario_order": list(SCENARIOS),
+        "scenarios": scenarios,
+        "rule_catalog": list(load_catalog(CATALOG_PATH).values()),
+    }
+    tpl_path = Path(template_path) if template_path else (DEFAULT_TEMPLATE if DEFAULT_TEMPLATE.is_file() else None)
+    template = tpl_path.read_text(encoding="utf-8") if tpl_path else MINIMAL_TEMPLATE
+    if template.count(MARKER) != 1:
+        raise ValueError(f"template must contain exactly one {MARKER} marker")
+    block = f'<script id="bundle-data" type="application/json">{_embed(bundle)}</script>'
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(template.replace(MARKER, block), encoding="utf-8")
+
+
+def main(argv=None) -> None:
+    p = argparse.ArgumentParser(description="Bundle real checkpoint data into the static demo page.")
+    p.add_argument("--checkpoints", default=str(ROOT / "checkpoints"))
+    p.add_argument("--out", default=str(ROOT / "web" / "index.html"))
+    p.add_argument("--template", default=None)
+    a = p.parse_args(argv)
+    build_bundle(a.checkpoints, a.out, a.template)
+    print(f"wrote {a.out}")
+
+
+if __name__ == "__main__":
+    main()
