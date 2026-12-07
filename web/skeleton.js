@@ -159,7 +159,7 @@
     // (0 = upright, 90 = horizontal). Not corrected for the video's aspect ratio.
     var deg = Math.atan2(Math.abs(shoulder.x - hip.x), hip.y - shoulder.y) * 180 / Math.PI;
     drawLabel(ctx, "torso " + deg.toFixed(0) + "° from vertical",
-      (hx + sx) / 2 + r * 2, (hy + sy) / 2, C.muted, "11px " + MONO);
+      (hx + sx) / 2 + r * 2, (hy + sy) / 2 - r * 2.4, C.muted, "11px " + MONO);
 
     var barW = Math.min(150, w * 0.3), pad = 14;
     drawVisibility(ctx, vis, pad, pad + 6, barW);

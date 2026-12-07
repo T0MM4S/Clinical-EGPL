@@ -105,7 +105,8 @@ def test_script_close_tags_and_line_separators_in_data_cannot_break_the_block(cp
     out = tmp_path / "o.html"
     build_bundle(str(cps), str(out))
     html = out.read_text()
-    assert html.count("</script>") == 1                 # only the real closing tag
+    block = BLOCK.search(html).group(0)
+    assert block.count("</script>") == 1                # only the block's own closing tag
     assert "<img" not in html and "<!--" not in BLOCK.findall(html)[0]
     assert "\\u003c" in html
     assert bundle_of(html)["scenarios"]["clean_catch"]["06_report"]["headline"] == doc["headline"]
@@ -132,7 +133,8 @@ def test_output_has_no_external_references(tmp_path):
     out = tmp_path / "o.html"
     build_bundle(str(CHECKPOINTS), str(out))
     html = BLOCK.sub("", out.read_text())
-    assert not re.search(r"https?://|fetch\(|<script[^>]+src=|<link[^>]+href=", html)
+    # the page's own relative script/link tags are allowed; anything absolute or networked is not
+    assert not re.search(r"https?://|fetch\(|<script[^>]+src=\"(?:[a-z]+:)?//|<link[^>]+href=\"(?:[a-z]+:)?//", html)
 
 
 def test_parity_fixture_hash_is_python_computed(tmp_path):

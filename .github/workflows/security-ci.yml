@@ -56,3 +56,34 @@ jobs:
           FORBIDDEN_NAMES: ${{ secrets.FORBIDDEN_NAMES || vars.FORBIDDEN_NAMES }}
         run: |
           bash scripts/scan_forbidden.sh
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # The build script needs only the standard library.
+      - name: Rebuild the demo page from the committed checkpoints
+        run: |
+          python scripts/build_web_demo.py --checkpoints checkpoints --out web/index.html
+
+      # The committed page must equal what the build produces.
+      - name: Committed web/index.html is in sync
+        run: |
+          git diff --exit-code web/index.html
+
+      - name: Web tests
+        run: |
+          node --test tests/web/test_*.mjs
+
+      - name: No external references
+        run: |
+          node scripts/check_external_refs.mjs
