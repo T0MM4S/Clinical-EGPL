@@ -20,6 +20,11 @@ jobs:
           python-version: "3.13"
           cache: pip
 
+      # tests/test_web_chain_parity.py runs the JavaScript verifier and skips without node.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       # MediaPipe's native library needs EGL/GLES, which the runner image does not include.
       - name: Install system libraries for MediaPipe
         run: |

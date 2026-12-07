@@ -12,12 +12,12 @@ sys.path.insert(0, str(ROOT))
 
 from src.audit import GENESIS_HASH, _build_record, generate_synthetic_access_log, verify_audit_chain  # noqa: E402
 
-CLI = ROOT / "tests" / "web" / "parity_cli.mjs"
+CLI = ROOT / "scripts" / "parity_cli.mjs"
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is not on PATH")
 
 
 def _lines(path):
-    return path.read_text().splitlines()
+    return path.read_text(encoding="utf-8").splitlines()
 
 
 def _write(path, lines):
