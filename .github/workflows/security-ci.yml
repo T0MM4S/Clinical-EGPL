@@ -75,7 +75,11 @@ jobs:
         with:
           node-version: "22"
 
-      # The build script needs only the standard library.
+      # The build script reads the rule catalog, so it needs PyYAML (same pin as requirements.txt).
+      - name: Install PyYAML
+        run: |
+          pip install PyYAML==6.0.4
+
       - name: Rebuild the demo page from the committed checkpoints
         run: |
           python scripts/build_web_demo.py --checkpoints checkpoints --out web/index.html
