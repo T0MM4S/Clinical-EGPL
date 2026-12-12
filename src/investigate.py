@@ -1,9 +1,10 @@
 """Stage 5b (investigate): turn raw rule matches into one analyst-ready incident.
 
-    build_incident(matches, events, chain_status=None) -> dict | None
+    build_incident(matches, events, chain_status=None, anchor_status=None) -> dict | None
 
 `matches` is the output of run_sigma_rules; `events` is the raw access log (a list of dicts);
-`chain_status` is the dict from verify_audit_chain (report.py calls it and passes it in).
+`chain_status` is the dict from verify_audit_chain (report.py calls it and passes it in), and
+`anchor_status` the dict from src.anchor.verify_chain_checkpoint (included in the incident when given).
 MITRE ATT&CK ids and the recommended analyst action come from docs/rule_catalog.yml, the same
 file docs/THREAT_MODEL.md is checked against, so the two cannot drift.
 
@@ -24,7 +25,8 @@ def _when(event):
     return datetime.fromisoformat(event["timestamp"].replace("Z", "+00:00"))
 
 
-def build_incident(matches: list, events: list, chain_status: dict | None = None) -> dict | None:
+def build_incident(matches: list, events: list, chain_status: dict | None = None,
+                   anchor_status: dict | None = None) -> dict | None:
     if not matches:
         return None
     catalog = load_catalog()
@@ -80,5 +82,6 @@ def build_incident(matches: list, events: list, chain_status: dict | None = None
         "rules": rules,
         "recommended_actions": actions,
         "chain_status": dict(chain_status) if chain_status is not None else None,
+        "anchor_status": dict(anchor_status) if anchor_status is not None else None,
         "timeline": entries,
     }

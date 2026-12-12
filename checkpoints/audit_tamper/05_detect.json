@@ -63,6 +63,15 @@
       "first_bad_seq": null,
       "first_bad_signature_event_id": "22210d76-d4cf-43c1-9a3b-0fe3d1262cc8"
     },
+    "anchor_status": {
+      "anchored": true,
+      "reason": null,
+      "reasons": [],
+      "expected_last_seq": 60,
+      "actual_last_seq": 60,
+      "missing_heartbeat_seqs": [],
+      "records_after_checkpoint": 0
+    },
     "timeline": [
       {
         "event_id": "meta-tamper",

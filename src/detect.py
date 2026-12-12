@@ -60,7 +60,7 @@ def _meta_tamper_event(events: list, broken_at: str) -> Event:
     })
 
 
-def run_sigma_rules(log_path: str, rules_dir: str) -> list[dict]:
+def run_sigma_rules(log_path: str, rules_dir: str, checkpoint_path=None) -> list[dict]:
     log_path, rules_dir = Path(log_path), Path(rules_dir)
     if not log_path.is_file():
         raise FileNotFoundError(f"Access log not found: {log_path}")
@@ -73,12 +73,16 @@ def run_sigma_rules(log_path: str, rules_dir: str) -> list[dict]:
             raise ValueError(f"no Sigma rules found in {rules_dir}")
         output_ids = {rule.id for rule in collection.get_output_rules()}
         events = _load_events(log_path)          # validates every line first (line-numbered errors)
-        chain = verify_audit_chain(str(log_path))
+        chain = verify_audit_chain(str(log_path), checkpoint_path=checkpoint_path)
+        anchor = chain.get("anchor")
         if not chain["valid"]:
             # A hash break names its record; a log that only fails its signatures or seq (recomputed
             # chain) names the first record whose signature failed.
             culprit = chain["broken_at_event_id"] or chain["first_bad_signature_event_id"]
             events.append(_meta_tamper_event(events, str(culprit)))
+        elif anchor is not None and not anchor["anchored"]:
+            # The chain is intact but the signed checkpoint disagrees: the tail was cut (or the log replaced).
+            events.append(_meta_tamper_event(events, f"anchor:{anchor['reason']}"))
         matches = SigmaMatcher(collection).bulk_match(events)
     except SigmaError as exc:
         raise ValueError(f"invalid Sigma rule set in {rules_dir}: {exc}") from exc

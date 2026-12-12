@@ -1,0 +1,9 @@
+{
+  "last_seq": 60,
+  "last_record_hash": "ffb1514a568a36989bbdd1070ff8a8ccbc2d967604fae57e52151e0a6d10bae6",
+  "merkle_root": "7acc9fbfd2dc5991264d18e5f0258abdaeb935910fb9eb3e11f23c0d82208d3d",
+  "signature": "4a957303d0f8e7afaa3e226175a9b574a6f787fa19386a75010c3f6a435ee5a792ccc605a0e9099b344c726e0776173a7178538ca206e00d1caf4d17398d0207",
+  "key_id": "dev-ec-p256-01",
+  "timestamp": "2026-01-12T18:36:56Z",
+  "n_records": 60
+}

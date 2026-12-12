@@ -36,7 +36,7 @@ def test_scenarios_are_the_four_named_ones():
 @pytest.mark.parametrize("name", SCENARIOS)
 def test_exports_six_ordered_checkpoints_per_scenario(tmp_path, uri, name):
     d = export(tmp_path, uri, name)
-    assert sorted(p.name for p in d.iterdir()) == FILES
+    assert sorted(p.name for p in d.iterdir()) == sorted(FILES + ["chain_checkpoint.json"])
     for fname, stage in zip(FILES, STAGES):
         doc = load(d, fname)
         assert doc["stage"] == stage and doc["scenario"] == name
@@ -227,3 +227,21 @@ def test_detect_doc_rules_are_sorted_by_title_then_id_regardless_of_load_order(t
     monkeypatch.setattr(sc.SigmaCollection, "get_output_rules", reversed_rules)
     rules = _detect_doc("x", log, _read_log(log), DEFAULT_RULES_DIR)["rules"]
     assert [(r["title"], r["id"]) for r in rules] == sorted((r["title"], r["id"]) for r in rules)
+
+
+def test_every_exported_scenario_carries_a_checkpoint_and_the_audit_stage_reports_its_anchor(tmp_path, uri):
+    d = export(tmp_path, uri, "clean_catch")
+    cp = json.loads((d / "chain_checkpoint.json").read_text())
+    assert cp["n_records"] == load(d, "04_audit.json")["n_events"] and cp["key_id"] == "dev-ec-p256-01"
+    anchor = load(d, "04_audit.json")["anchor"]
+    assert anchor["anchored"] is True and anchor["reason"] is None
+
+
+def test_audit_tamper_is_anchored_but_the_chain_and_signatures_fail(tmp_path, uri):
+    d = export(tmp_path, uri, "audit_tamper")
+    audit = load(d, "04_audit.json")
+    assert audit["anchor"]["anchored"] is True          # hashes as stored are untouched: the chain's job
+    chain = audit["hash_chain"]
+    assert chain["valid"] is False and chain["signatures_valid"] is False and chain["verified_count"] == 30
+    incident = load(d, "05_detect.json")["incident"]
+    assert incident["anchor_status"]["anchored"] is True and incident["chain_status"]["valid"] is False

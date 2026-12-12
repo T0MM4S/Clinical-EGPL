@@ -16,6 +16,7 @@ from sigma.collection import SigmaCollection
 from sigma.correlations import SigmaCorrelationRule
 
 from src import classify as classify_mod
+from src.anchor import CHECKPOINT_NAME, verify_chain_checkpoint, write_chain_checkpoint
 from src.audit import GENESIS_HASH, verify_audit_chain
 from src.classify import classify_fall
 from src.detect import run_sigma_rules
@@ -118,7 +119,7 @@ def _read_log(path: Path) -> list:
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
 
 
-def _audit_doc(name, events: list, chain_status: dict) -> dict:
+def _audit_doc(name, events: list, chain_status: dict, anchor_status: dict | None = None) -> dict:
     stamps = sorted(e["timestamp"] for e in events)
     return {
         "stage": "audit", "scenario": name,
@@ -129,15 +130,17 @@ def _audit_doc(name, events: list, chain_status: dict) -> dict:
         "last_timestamp": stamps[-1] if stamps else None,
         "raw_video_resources": sum("video" in e["resource"].lower() for e in events),
         "hash_chain": {"algorithm": "sha256", "genesis": GENESIS_HASH, **chain_status},
+        "anchor": anchor_status,
         "events": events,
     }
 
 
-def _detect_doc(name, log_path: Path, events: list, rules_dir: Path, chain_status: dict | None = None) -> dict:
+def _detect_doc(name, log_path: Path, events: list, rules_dir: Path, chain_status: dict | None = None,
+                anchor_status: dict | None = None, checkpoint_path=None) -> dict:
     by_id = {}
     for e in events:
         by_id.setdefault(e["event_id"], e)       # first occurrence enriches; detect reports every duplicate
-    raw = run_sigma_rules(str(log_path), str(rules_dir))
+    raw = run_sigma_rules(str(log_path), str(rules_dir), checkpoint_path)
     matches = []
     for m in raw:
         e = by_id.get(m["event_id"])
@@ -163,7 +166,7 @@ def _detect_doc(name, log_path: Path, events: list, rules_dir: Path, chain_statu
         "n_matches": len(matches),
         "matches_by_rule": dict(Counter(m["rule_title"] for m in matches)),
         "verdict": "alert" if matches else "clear",
-        "incident": build_incident(raw, events, chain_status),
+        "incident": build_incident(raw, events, chain_status, anchor_status),
         "matches": matches,
     }
 
@@ -214,12 +217,21 @@ def export_checkpoints(scenario_name: str, output_dir: str, scenarios_dir=None, 
     evaluate_doc = _evaluate_doc(scenario_name, meta, predicted, extract["duration_s"], tracking_uri)
     events = _read_log(paths["log"])
     chain_status = verify_audit_chain(str(paths["log"]))
-    audit_doc = _audit_doc(scenario_name, events, chain_status)
-    detect_doc = _detect_doc(scenario_name, paths["log"], events, rules_dir, chain_status)
-    report = _report_doc(scenario_name, meta, classify_doc, evaluate_doc, audit_doc, detect_doc)
-
     out = Path(output_dir) / scenario_name
     out.mkdir(parents=True, exist_ok=True)
+    # A scenario may ship the checkpoint it took from the log BEFORE the log was damaged (log_truncation);
+    # otherwise the checkpoint is taken from the log as it is.
+    shipped = src_dir / CHECKPOINT_NAME
+    if shipped.is_file():
+        (out / CHECKPOINT_NAME).write_bytes(shipped.read_bytes())
+    else:
+        write_chain_checkpoint(str(paths["log"]), str(out))
+    anchor_status = verify_chain_checkpoint(str(paths["log"]), str(out / CHECKPOINT_NAME))
+    audit_doc = _audit_doc(scenario_name, events, chain_status, anchor_status)
+    detect_doc = _detect_doc(scenario_name, paths["log"], events, rules_dir, chain_status, anchor_status,
+                             out / CHECKPOINT_NAME)
+    report = _report_doc(scenario_name, meta, classify_doc, evaluate_doc, audit_doc, detect_doc)
+
     for fname, doc in (("01_extract.json", extract), ("02_classify.json", classify_doc),
                        ("03_evaluate.json", evaluate_doc), ("04_audit.json", audit_doc),
                        ("05_detect.json", detect_doc), ("06_report.json", report)):

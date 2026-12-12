@@ -23,6 +23,15 @@
     "first_bad_seq": null,
     "first_bad_signature_event_id": null
   },
+  "anchor": {
+    "anchored": true,
+    "reason": null,
+    "reasons": [],
+    "expected_last_seq": 200,
+    "actual_last_seq": 200,
+    "missing_heartbeat_seqs": [],
+    "records_after_checkpoint": 0
+  },
   "events": [
     {
       "event_id": "afbb411a-a123-4a8c-93b7-a88612f70c97",

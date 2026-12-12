@@ -182,7 +182,7 @@ def log_access_event(log_path, event_id, actor_id, role, assigned_ward, room_id,
         f.write(json.dumps(record) + "\n")
 
 
-def verify_audit_chain(log_path: str, signer=None) -> dict:
+def verify_audit_chain(log_path: str, signer=None, checkpoint_path=None) -> dict:
     """Check every record's hash, its link to the previous record, its signature and its seq.
 
     Returns {"valid", "verified_count", "broken_at_event_id", "seq_ok", "signatures_valid",
@@ -195,6 +195,8 @@ def verify_audit_chain(log_path: str, signer=None) -> dict:
       after the fact fail the signature too. first_bad_signature_event_id names the first failure.
     * seq_ok: `seq` runs 1, 2, 3, ... with no interior gap, repeat or reorder. first_bad_seq is the
       expected seq at the first violation. Deleting the TAIL leaves seq contiguous, so seq_ok stays true.
+    * checkpoint_path (optional): also compare the log with its signed checkpoint (src/anchor.py) and add the
+      result under "anchor". `valid` is NOT affected: a truncated tail stays valid for the chain by design.
     * valid is true only if all three hold. Missing or malformed seq, key_id or signature, an unknown
       key_id, and floats or booleans in a hashed field all fail closed. An empty file is valid. A line
       that is not a JSON object raises ValueError naming its 1-based line number.
@@ -239,9 +241,13 @@ def verify_audit_chain(log_path: str, signer=None) -> dict:
                         and signer.verify(message_for_hash(fresh), bytes.fromhex(sig)))
                 if not good:
                     sigs_ok, first_bad_sig = False, record.get("event_id")
-    return {"valid": hash_intact and seq_ok and sigs_ok, "verified_count": verified,
-            "broken_at_event_id": broken_at, "seq_ok": seq_ok, "signatures_valid": sigs_ok,
-            "first_bad_seq": first_bad_seq, "first_bad_signature_event_id": first_bad_sig}
+    result = {"valid": hash_intact and seq_ok and sigs_ok, "verified_count": verified,
+              "broken_at_event_id": broken_at, "seq_ok": seq_ok, "signatures_valid": sigs_ok,
+              "first_bad_seq": first_bad_seq, "first_bad_signature_event_id": first_bad_sig}
+    if checkpoint_path is not None:
+        from src.anchor import verify_chain_checkpoint   # imported here: anchor.py imports from this package too
+        result["anchor"] = verify_chain_checkpoint(log_path, checkpoint_path, signer)
+    return result
 
 
 def _actors():
