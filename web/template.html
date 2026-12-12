@@ -59,6 +59,11 @@
     </div>
     <div id="crypto-hint" class="hint" hidden></div>
     <div class="ledger-tools">
+      <label class="muted small" for="tamper-mode">Attack</label>
+      <select id="tamper-mode" class="btn">
+        <option value="field">Edit one record</option>
+        <option value="truncate">Delete the last records</option>
+      </select>
       <button id="tamper" class="btn" type="button">Edit the selected record</button>
       <button id="restore" class="btn ghost" type="button">Restore real data</button>
       <span id="tamper-note" class="muted small"></span>

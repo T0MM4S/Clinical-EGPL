@@ -6,6 +6,7 @@ The data goes into one <script id="bundle-data" type="application/json"> block, 
 fetch() and no server-side data. This is build-time tooling only; the shipped page is plain HTML/CSS/JS.
 """
 import argparse
+import base64
 import json
 import sys
 from pathlib import Path
@@ -13,7 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src.audit import GENESIS_HASH, _record_hash  # noqa: E402
+from src.audit import GENESIS_HASH, MAX_SAFE_INTEGER, _record_hash  # noqa: E402
+from src.signing import DEV_KEY_ID, DEV_PUBLIC_KEY_PATH  # noqa: E402
 from src.rule_catalog import CATALOG_PATH, load_catalog  # noqa: E402
 
 SCENARIOS = ("clean_catch", "adl_near_miss", "insider_breach", "audit_tamper", "log_truncation", "camera_freeze")
@@ -42,6 +44,51 @@ def _load_stage(checkpoints_dir: Path, scenario: str, stage: str) -> dict:
             f"malformed checkpoint {scenario}/{stage}: says scenario={doc.get('scenario')!r} "
             f"stage={doc.get('stage')!r}"
         )
+    return doc
+
+
+def _signing_block() -> dict:
+    """The PUBLIC verify key the page imports into WebCrypto. SPKI base64 is the PEM body, so no crypto library is needed
+    here. It is the INSECURE dev key: anyone can read its private half from keys/dev, so a green tick proves the
+    plumbing, not who wrote the log."""
+    pem = Path(DEV_PUBLIC_KEY_PATH).read_text(encoding="ascii")
+    body = "".join(line for line in pem.splitlines() if line and not line.startswith("-----"))
+    base64.b64decode(body, validate=True)
+    return {
+        "key_id": DEV_KEY_ID,
+        "algorithm": "ECDSA P-256 with SHA-256",
+        "signature_encoding": "raw 64-byte r||s as 128 hex characters",
+        "signed_bytes": "UTF-8 bytes of the 64-character hex string of record_hash (checkpoint: of merkle_root)",
+        "public_key_spki_base64": body,
+        "insecure": True,
+    }
+
+
+def _check_json_numbers(obj, where: str) -> None:
+    """Floats and booleans can never be hashed identically in Python and JavaScript; refuse them at build time."""
+    if isinstance(obj, bool) or isinstance(obj, float):
+        raise ValueError(f"{where}: floats and booleans are not allowed in audit records or checkpoints")
+    if isinstance(obj, int) and abs(obj) > MAX_SAFE_INTEGER:
+        raise ValueError(f"{where}: integer outside the JavaScript safe range")
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            _check_json_numbers(v, f"{where}.{k}")
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            _check_json_numbers(v, f"{where}[{i}]")
+
+
+def _load_chain_checkpoint(checkpoints_dir: Path, scenario: str) -> dict:
+    path = checkpoints_dir / scenario / "chain_checkpoint.json"
+    if not path.is_file():
+        raise FileNotFoundError(f"missing chain checkpoint for scenario {scenario!r}: {path}")
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        raise ValueError(f"malformed chain checkpoint {scenario}: not valid JSON ({exc})") from exc
+    if not isinstance(doc, dict):
+        raise ValueError(f"malformed chain checkpoint {scenario}: expected a JSON object")
+    _check_json_numbers(doc, f"{scenario}/chain_checkpoint")
     return doc
 
 
@@ -76,11 +123,15 @@ def build_bundle(checkpoints_dir, output_path, template_path=None) -> None:
     """
     checkpoints_dir, output_path = Path(checkpoints_dir), Path(output_path)
     scenarios = {s: {st: _load_stage(checkpoints_dir, s, st) for st in STAGES} for s in SCENARIOS}
+    for name, stages in scenarios.items():
+        _check_json_numbers(stages["04_audit"].get("events", []), f"{name}/04_audit.events")
+        stages["chain_checkpoint"] = _load_chain_checkpoint(checkpoints_dir, name)
     bundle = {
         "scenario_order": list(SCENARIOS),
         "scenarios": scenarios,
         "rule_catalog": list(load_catalog(CATALOG_PATH).values()),
         "parity_fixture": _parity_fixture(),
+        "signing": _signing_block(),
     }
     tpl_path = Path(template_path) if template_path else (DEFAULT_TEMPLATE if DEFAULT_TEMPLATE.is_file() else None)
     template = tpl_path.read_text(encoding="utf-8") if tpl_path else MINIMAL_TEMPLATE

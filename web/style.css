@@ -216,3 +216,10 @@ input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.15); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* records removed by the truncate attack: still listed, plainly marked as gone */
+.ledger li.gone { opacity: .55; }
+.ledger li.gone .block { border-style: dashed; border-color: var(--alert); background: transparent; }
+.ledger li.gone .block .hash, .ledger li.gone .block .what { text-decoration: line-through; color: var(--muted); }
+.ledger li.gone .block .dot { background: transparent; border: 1px dashed var(--alert); box-shadow: none; }
+select.btn { appearance: auto; color: var(--text); }

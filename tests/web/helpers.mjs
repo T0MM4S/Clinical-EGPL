@@ -31,3 +31,15 @@ export function loadEmbeddedFixture() {
 export function loadRuleCatalog() {
   return loadEmbeddedBundle().rule_catalog;
 }
+
+// The embedded checkpoint that anchors one scenario's audit log (written by src/anchor.py).
+export function loadEmbeddedCheckpoint(name) {
+  return loadEmbeddedScenario(name).chain_checkpoint;
+}
+
+// The public verify key block the build script embeds ({key_id, public_key_spki_base64, ...}).
+export function loadSigningBlock() {
+  const b = loadEmbeddedBundle().signing;
+  if (!b) throw new Error("bundle has no signing block");
+  return b;
+}

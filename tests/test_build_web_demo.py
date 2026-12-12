@@ -42,9 +42,42 @@ def test_happy_path_embeds_every_real_checkpoint_verbatim(tmp_path):
     assert data["scenario_order"] == list(SCENARIOS)
     assert set(data["scenarios"]) == set(SCENARIOS)
     for name in SCENARIOS:
-        assert list(data["scenarios"][name]) == list(STAGES)
+        assert list(data["scenarios"][name]) == list(STAGES) + ["chain_checkpoint"]
         for stage in STAGES:
             assert data["scenarios"][name][stage] == json.loads((CHECKPOINTS / name / f"{stage}.json").read_text(encoding="utf-8"))
+        assert data["scenarios"][name]["chain_checkpoint"] == json.loads(
+            (CHECKPOINTS / name / "chain_checkpoint.json").read_text(encoding="utf-8"))
+
+
+def test_signing_block_carries_only_the_public_dev_key(tmp_path):
+    out = tmp_path / "index.html"
+    build_bundle(str(CHECKPOINTS), str(out))
+    html = out.read_text(encoding="utf-8")
+    sig = bundle_of(html)["signing"]
+    assert sig["key_id"] == "dev-ec-p256-01" and sig["insecure"] is True
+    assert sig["signature_encoding"].startswith("raw 64-byte")
+    assert "PRIVATE" not in html
+    private = (ROOT / "keys" / "dev" / "INSECURE-ec-p256-private.pem").read_text(encoding="ascii")
+    assert "".join(l for l in private.splitlines() if not l.startswith("-----"))[:40] not in html
+
+
+def test_build_refuses_floats_bools_and_missing_checkpoints(tmp_path):
+    import shutil
+    for kind in ("float", "bool", "missing"):
+        cp = tmp_path / kind
+        shutil.copytree(CHECKPOINTS, cp)
+        if kind == "missing":
+            (cp / "clean_catch" / "chain_checkpoint.json").unlink()
+            with pytest.raises(FileNotFoundError):
+                build_bundle(str(cp), str(tmp_path / f"{kind}.html"))
+            continue
+        path = cp / "clean_catch" / "04_audit.json"
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        doc["events"][0]["seq"] = 1.0 if kind == "float" else True
+        path.write_text(json.dumps(doc), encoding="utf-8")
+        with pytest.raises(ValueError):
+            build_bundle(str(cp), str(tmp_path / f"{kind}.html"))
+        assert not (tmp_path / f"{kind}.html").exists()
 
 
 def test_rule_catalog_is_serialised_as_json(tmp_path):

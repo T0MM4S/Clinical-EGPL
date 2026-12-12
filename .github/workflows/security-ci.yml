@@ -75,10 +75,11 @@ jobs:
         with:
           node-version: "22"
 
-      # The build script reads the rule catalog, so it needs PyYAML (same pin as requirements.txt).
-      - name: Install PyYAML
+      # The build script reads the rule catalog (PyYAML) and imports src.audit, which imports src.signing
+      # (cryptography). Same pins as requirements.txt.
+      - name: Install build dependencies
         run: |
-          pip install PyYAML==6.0.4
+          pip install PyYAML==6.0.4 cryptography==50.0.2
 
       - name: Rebuild the demo page from the committed checkpoints
         run: |

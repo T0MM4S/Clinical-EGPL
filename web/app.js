@@ -9,6 +9,7 @@
   var STAGE_MS = 12000;                       // six stages, 72 s end to end
   var STAGE_NAMES = ["Extract", "Classify", "Evaluate", "Audit", "Detect", "Report"];
   var FORGED_ACTOR = "u-forged-00";
+  var TRUNCATE_COUNT = 8;
   var CANVAS_W = 880, CANVAS_H = 495;
 
   function $(id) { return document.getElementById(id); }
@@ -31,19 +32,21 @@
     play: $("play"), playLabel: $("play-label"), playIcon: $("play-icon"), prev: $("prev"), next: $("next"),
     scrub: $("scrub"), ticks: $("ticks"), readout: $("readout"), caption: $("caption"),
     ledger: $("ledger"), wrap: $("ledger-wrap"), chip: $("chain-chip"), note: $("chain-note"), hint: $("crypto-hint"),
-    tamper: $("tamper"), restore: $("restore"), tamperNote: $("tamper-note"), detail: $("detail"),
+    tamper: $("tamper"), tamperMode: $("tamper-mode"), restore: $("restore"), tamperNote: $("tamper-note"), detail: $("detail"),
     security: document.querySelector(".security"), rules: $("rules"), incident: $("incident"), browserCheck: $("browser-check")
   };
   var ctx = ui.canvas.getContext("2d");
   ui.canvas.width = CANVAS_W; ui.canvas.height = CANVAS_H;
 
   var cryptoState = Chain.cryptoAvailable();
+  // The PUBLIC verify key (INSECURE dev key, see keys/dev/INSECURE-DEV-KEYS.md), imported once through WebCrypto.
+  var signerPromise = cryptoState.ok ? Chain.importSigner(bundle.signing).catch(function () { return null; }) : Promise.resolve(null);
 
   // ---- state ----
   var st = PS.initialState(bundle.scenario_order[0]);
   var p = 0;                                  // progress inside the current stage, 0..1
   var data, frames, clsByIdx, panel, real, records, tampered, selectedId, hoverId;
-  var shown = 0, brokenAt = -1, verifyResult = null, verifyToken = 0, detailToken = 0, timers = [];
+  var shown = 0, brokenAt = -1, verifyResult = null, anchorResult = null, tamperMode = "field", verifyToken = 0, detailToken = 0, timers = [];
   var dragging = false, flashed = false, lastTs = null, incidentShown = false;
 
   // ---- scenario setup ----
@@ -58,7 +61,7 @@
     panel = Alerts.formatIncidentPanel(data["05_detect"], data["06_report"], bundle.rule_catalog);
     real = data["04_audit"].events;
     records = real; tampered = false; selectedId = null; hoverId = null;
-    shown = 0; brokenAt = -1; verifyResult = null; flashed = false; incidentShown = false;
+    shown = 0; brokenAt = -1; verifyResult = null; anchorResult = null; flashed = false; incidentShown = false;
     st = PS.initialState(name); p = 0;
     ui.blurb.textContent = data["06_report"].description;
     buildLedger(); buildRules(); buildIncident(); renderCaption(false); updateTabs(); showDetail(); runVerify(false);
@@ -301,8 +304,9 @@
   // Block text follows the (possibly edited) records; hashes shown are the stored ones.
   function syncBlockText() {
     Array.prototype.forEach.call(ui.ledger.querySelectorAll(".what"), function (w, i) {
-      var r = records[i];
-      w.textContent = r.actor_id + " \u00b7 " + r.action + " \u00b7 " + r.room_id;
+      var r = records[i], gone = !r;
+      blockAt(i).classList.toggle("gone", gone);
+      w.textContent = gone ? "deleted from this copy of the log" : r.actor_id + " \u00b7 " + r.action + " \u00b7 " + r.room_id;
     });
   }
 
@@ -311,14 +315,43 @@
     syncBlockText();
     if (!cryptoState.ok) {
       ui.hint.hidden = false; ui.hint.textContent = cryptoState.hint;
-      verifyResult = null; brokenAt = -1; updateChip(); updateTools(); return;
+      verifyResult = null; anchorResult = null; brokenAt = -1; updateChip(); updateTools(); return;
     }
     ui.hint.hidden = true;
-    Chain.verifyChain(records).then(function (res) {
+    var recs = records, cp = data.chain_checkpoint;
+    signerPromise.then(function (signer) {
+      return Promise.all([Chain.verifyChain(recs, signer), Chain.verifyCheckpoint(recs, cp, signer)]);
+    }).then(function (both) {
       if (token !== verifyToken) return;
-      verifyResult = res; brokenAt = res.valid ? -1 : res.verifiedCount;
+      verifyResult = both[0]; anchorResult = both[1]; brokenAt = firstBadIndex(verifyResult);
       applyBroken(animate); updateChip(); updateTools(); updateBrowserCheck(); showDetail();
     });
+  }
+
+  // Index of the first record that fails any of the three checks (hash, sequence number, signature), or -1.
+  function firstBadIndex(res) {
+    if (res.valid) return -1;
+    var at = [];
+    if (res.brokenAtEventId !== null || res.verifiedCount < records.length) at.push(res.verifiedCount);
+    if (res.firstBadSeq !== null) at.push(res.firstBadSeq - 1);
+    if (res.firstBadSignatureEventId !== null) {
+      var k = records.findIndex(function (r) { return r.event_id === res.firstBadSignatureEventId; });
+      if (k >= 0) at.push(k);
+    }
+    return at.length ? Math.min.apply(null, at) : 0;
+  }
+
+  // One sentence on the anchor: the signed checkpoint kept outside the log.
+  function anchorText(a) {
+    if (!a) return "";
+    if (a.anchored) return "matches the signed checkpoint";
+    var why = {
+      missing_checkpoint: "no checkpoint to compare with", malformed_checkpoint: "the checkpoint is unreadable",
+      bad_signature: "the checkpoint signature is wrong", tail_truncated: "the end of the log is missing",
+      seq_gap: "sequence numbers do not line up", merkle_mismatch: "the records differ from the checkpoint"
+    }[a.reason] || a.reason;
+    var h = a.missingHeartbeatSeqs && a.missingHeartbeatSeqs.length ? ", heartbeat " + a.missingHeartbeatSeqs.join(", ") + " missing" : "";
+    return why + " (checkpoint ends at record " + a.expectedLastSeq + ", log ends at " + (a.actualLastSeq === null ? "none" : a.actualLastSeq) + h + ")";
   }
 
   function updateChip() {
@@ -326,33 +359,51 @@
     chip.className = "chip";
     if (!cryptoState.ok) { chip.textContent = "Needs a secure context"; return; }
     if (st.stage < 4 || !verifyResult) { chip.textContent = "Not checked yet"; return; }
-    if (verifyResult.valid) { chip.classList.add("ok"); chip.textContent = "Chain verified, " + verifyResult.verifiedCount + " of " + n + " records"; }
-    else { chip.classList.add("bad"); chip.textContent = "Chain broken at record " + (brokenAt + 1) + " of " + n; }
+    var a = anchorResult, anchored = !!(a && a.anchored);
+    if (verifyResult.valid && anchored) {
+      chip.classList.add("ok");
+      chip.textContent = "Chain, signatures and anchor verified, " + verifyResult.verifiedCount + " of " + n + " records";
+    } else if (verifyResult.valid) {
+      chip.classList.add("bad");
+      chip.textContent = "Chain intact, anchor broken: " + anchorText(a);
+    } else {
+      chip.classList.add("bad");
+      var how = verifyResult.verifiedCount < n ? "Chain broken" : (verifyResult.seqOk ? "Signature invalid" : "Sequence broken");
+      chip.textContent = how + " at record " + (brokenAt + 1) + " of " + n + (anchored ? ", anchor matches" : ", anchor broken");
+    }
   }
 
   function updateTools() {
-    ui.tamper.disabled = !(cryptoState.ok && selectedId && st.stage >= 4);
+    var needsRecord = tamperMode === "field";
+    ui.tamper.disabled = !(cryptoState.ok && (selectedId || !needsRecord) && st.stage >= 4);
+    ui.tamper.textContent = needsRecord ? "Edit the selected record" : "Delete the last " + TRUNCATE_COUNT + " records";
     ui.restore.disabled = !tampered;
-    ui.tamper.title = st.stage < 4 ? "Reach the audit stage first" : (selectedId ? "" : "Select a record first");
-    ui.tamperNote.textContent = tampered ? "Edited in memory only. Restore, reload or switch scenario to get the real data back."
-      : (data["04_audit"].hash_chain.valid ? "Select a record, then edit it to watch the break spread."
-        : "This log was edited before the page was built.");
+    ui.tamper.title = st.stage < 4 ? "Reach the audit stage first" : (needsRecord && !selectedId ? "Select a record first" : "");
+    ui.tamperNote.textContent = tampered ? "Changed in memory only. Restore, reload or switch scenario to get the real data back."
+      : (!data["04_audit"].hash_chain.valid ? "This log was edited before the page was built."
+        : (data.chain_checkpoint && data["04_audit"].anchor && !data["04_audit"].anchor.anchored ? "This log lost its last records before the page was built."
+          : (needsRecord ? "Select a record, then edit it to watch the break spread."
+            : "Cut the end off the log. Hashes and signatures still pass; only the anchor notices.")));
   }
   function updateBrowserCheck() {
     if (!verifyResult) { ui.browserCheck.textContent = ""; return; }
     ui.browserCheck.textContent = "Checked in this browser just now: " +
-      (verifyResult.valid ? "all " + verifyResult.verifiedCount + " records link up." : "the chain breaks at record " + (brokenAt + 1) + ".") +
-      (tampered ? " This is a simulated edit. The rule matches above still come from the Python run." : "");
+      (verifyResult.valid ? "all " + verifyResult.verifiedCount + " records link up and their signatures check out." : "the log fails at record " + (brokenAt + 1) + ".") +
+      " Anchor: " + anchorText(anchorResult) + "." +
+      " Signed with an INSECURE dev key, so this shows the checks work, not who wrote the log." +
+      (tampered ? " This is a simulated change. The rule matches above still come from the Python run." : "");
   }
 
   ui.tamper.addEventListener("click", function () {
-    if (!selectedId || !cryptoState.ok) return;
-    if (st.stage < 4) return;
+    if (!cryptoState.ok || st.stage < 4) return;
+    if (tamperMode === "field" && !selectedId) return;
     reveal(records.length);
-    records = Chain.simulateTamper(real, selectedId, "actor_id", FORGED_ACTOR);
+    if (tamperMode === "truncate") records = Chain.simulateTamper(real, { mode: "truncate", count: TRUNCATE_COUNT });
+    else records = Chain.simulateTamper(real, selectedId, "actor_id", FORGED_ACTOR);
     tampered = true;
     runVerify(true);
   });
+  ui.tamperMode.addEventListener("change", function () { tamperMode = ui.tamperMode.value; updateTools(); });
   ui.restore.addEventListener("click", function () {
     records = real; tampered = false; runVerify(false);
   });
@@ -362,7 +413,8 @@
     if (!id) { ui.detail.innerHTML = "<p class='muted'>Hover over or select a block to see the whole record and check its hash.</p>"; return; }
     var i = real.findIndex(function (r) { return r.event_id === id; });
     var r = records[i], prevRec = i > 0 ? records[i - 1] : null;
-    var keys = ["event_id", "timestamp", "actor_id", "role", "assigned_ward", "room_id", "action", "resource", "incident_id", "prev_hash", "record_hash"];
+    if (!r) { ui.detail.innerHTML = "<p class='muted'>This record was deleted from the copy of the log being checked. Restore real data to see it again.</p>"; return; }
+    var keys = ["event_id", "seq", "timestamp", "actor_id", "role", "assigned_ward", "room_id", "action", "resource", "incident_id", "key_id", "prev_hash", "record_hash", "signature"];
     var rows = keys.map(function (k) { return "<div class='row'><dt>" + k + "</dt><dd>" + esc(r[k] === null ? "null" : r[k]) + "</dd></div>"; }).join("");
     var link = i === 0 ? (r.prev_hash === Chain.GENESIS ? "starts the chain (all zeros)" : "does not start from zeros")
       : (r.prev_hash === prevRec.record_hash ? "matches the record before it" : "does not match the record before it");

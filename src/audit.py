@@ -29,6 +29,7 @@ from src.signing import get_dev_signer, message_for_hash
 
 KEYS = ("event_id", "seq", "timestamp", "actor_id", "role", "assigned_ward",
         "room_id", "action", "resource", "incident_id", "key_id", "prev_hash", "record_hash", "signature")
+MAX_SAFE_INTEGER = 2**53 - 1                               # JavaScript's Number.MAX_SAFE_INTEGER
 NOT_HASHED = ("prev_hash", "record_hash", "signature")   # the only fields canonical_json leaves out
 GENESIS_HASH = "0" * 64
 ROLES = ("nurse", "physician", "virtual_sitter", "charge_nurse", "secops_admin")
@@ -96,11 +97,16 @@ def _canonical_json(payload: dict) -> str:
 
 
 def _hashable(record: dict) -> bool:
-    """Hashed fields must be strings, null or integers (not bools). Floats would not round-trip to the browser."""
+    """Hashed fields must be strings, null or safe integers (not bools).
+
+    Floats would not round-trip to the browser, and integers beyond 2**53 - 1 cannot be represented exactly in
+    JavaScript, so web/chain.js refuses both and Python must refuse the same inputs."""
     for k, v in record.items():
         if k in NOT_HASHED:
             continue
-        if v is None or isinstance(v, str) or (isinstance(v, int) and not isinstance(v, bool)):
+        if v is None or isinstance(v, str):
+            continue
+        if isinstance(v, int) and not isinstance(v, bool) and abs(v) <= MAX_SAFE_INTEGER:
             continue
         return False
     return True
