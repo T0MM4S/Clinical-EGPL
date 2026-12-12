@@ -111,10 +111,22 @@ test("canonicalize does not escape non-ASCII and escapes the JSON specials", () 
   assert.equal(Chain.canonicalize({ k: "😀" }), '{"k":"😀"}');
 });
 
-test("canonicalize refuses anything but string or null", () => {
-  for (const v of [1, true, {}, [], undefined, 1.5]) {
+test("canonicalize accepts safe integers and writes them like Python json.dumps", () => {
+  assert.equal(Chain.canonicalize({ seq: 1 }), '{"seq":1}');
+  assert.equal(Chain.canonicalize({ seq: 0, n: -7 }), '{"n":-7,"seq":0}');
+  assert.equal(Chain.canonicalize({ seq: Number.MAX_SAFE_INTEGER }), '{"seq":9007199254740991}');
+  assert.equal(Chain.canonicalize({ seq: -0 }), '{"seq":0}');
+});
+
+test("canonicalize refuses floats, unsafe integers, booleans, objects, arrays and undefined", () => {
+  for (const v of [1.5, 2 ** 53, -(2 ** 53), NaN, Infinity, true, false, {}, [], undefined]) {
     assert.throws(() => Chain.canonicalize({ k: v }), TypeError);
   }
+});
+
+test("canonicalize leaves out prev_hash, record_hash and signature, and keeps key_id and seq", () => {
+  const rec = { key_id: "k1", seq: 3, a: "x", prev_hash: "p", record_hash: "r", signature: "s" };
+  assert.equal(Chain.canonicalize(rec), '{"a":"x","key_id":"k1","seq":3}');
 });
 
 // (f) cryptoAvailable.

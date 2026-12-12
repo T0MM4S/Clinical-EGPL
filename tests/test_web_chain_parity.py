@@ -10,7 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src.audit import GENESIS_HASH, _build_record, generate_synthetic_access_log, verify_audit_chain  # noqa: E402
+from src.audit import GENESIS_HASH, _build_record, _record_hash, generate_synthetic_access_log, verify_audit_chain  # noqa: E402
 
 CLI = ROOT / "scripts" / "parity_cli.mjs"
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is not on PATH")
@@ -52,6 +52,20 @@ def _weird(tmp_path):
     return out
 
 
+def _int_records(seqs):
+    """Hand-built records that carry integer `seq` and a `key_id` (the Phase 4 field types)."""
+    prev, out = GENESIS_HASH, []
+    for i, seq in enumerate(seqs):
+        rec = {"event_id": f"e-{i}", "seq": seq, "timestamp": "2026-01-12T08:00:00Z", "actor_id": "u-1",
+               "role": "nurse", "assigned_ward": "ICU", "room_id": "ICU-01", "action": "view_alert",
+               "resource": "alert:ICU-01-1000", "incident_id": None, "key_id": "k-é-1"}
+        rec["prev_hash"] = prev
+        rec["record_hash"] = _record_hash(rec, prev)
+        prev = rec["record_hash"]
+        out.append(json.dumps(rec))
+    return out
+
+
 def _cases(tmp_path):
     base = _clean(tmp_path)
     swapped = list(base)
@@ -66,11 +80,13 @@ def _cases(tmp_path):
         "null_prev_hash": _edit(base, 0, prev_hash=None),
         "empty": [],
         "weird_chars": _weird(tmp_path),
+        "int_fields": _int_records([1, 2, 3]),
+        "int_extremes": _int_records([0, -5, 2**53 - 1]),
     }
 
 
 CASE_NAMES = ["clean", "field_edited", "interior_deleted", "first_deleted", "swapped",
-              "missing_record_hash", "null_prev_hash", "empty", "weird_chars"]
+              "missing_record_hash", "null_prev_hash", "empty", "weird_chars", "int_fields", "int_extremes"]
 
 
 @pytest.mark.parametrize("name", CASE_NAMES)
@@ -84,7 +100,7 @@ def test_js_verdict_equals_python_verdict(tmp_path, name):
     js = {"valid": raw["valid"], "verified_count": raw["verifiedCount"],
           "broken_at_event_id": raw["brokenAtEventId"]}
     assert js == py
-    if name in ("clean", "empty", "weird_chars"):
+    if name in ("clean", "empty", "weird_chars", "int_fields", "int_extremes"):
         assert py["valid"] is True
     else:
         assert py["valid"] is False

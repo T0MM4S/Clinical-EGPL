@@ -1,6 +1,7 @@
 /* Hash-chain verification in the browser. Mirrors src/audit.py (_canonical_json, _record_hash,
    verify_audit_chain). Classic script (UMD): a browser loads it with a script tag, Node imports it.
-   Records must hold only strings and nulls; anything else throws so a parity break is never silent. */
+   Records hold strings, nulls and safe integers (such as `seq`); anything else, floats and booleans
+   included, throws so a parity break is never silent. */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.Chain = factory();
@@ -9,6 +10,7 @@
 
   var GENESIS = "0".repeat(64);
   var HASH_FIELDS = ["prev_hash", "record_hash"];
+  var NOT_HASHED = ["prev_hash", "record_hash", "signature"]; // the fields canonicalize leaves out
   var SHORT = { 8: "\\b", 9: "\\t", 10: "\\n", 12: "\\f", 13: "\\r", 34: '\\"', 92: "\\\\" };
 
   // Same escaping as Python json.dumps(ensure_ascii=False): quote, backslash and C0 controls only.
@@ -39,12 +41,13 @@
 
   function canonicalize(record) {
     if (!isObject(record)) throw new TypeError("record must be an object");
-    var keys = Object.keys(record).filter(function (k) { return HASH_FIELDS.indexOf(k) < 0; }).sort(cmp);
+    var keys = Object.keys(record).filter(function (k) { return NOT_HASHED.indexOf(k) < 0; }).sort(cmp);
     var parts = keys.map(function (k) {
       var v = record[k];
       if (v === null) return quote(k) + ":null";
       if (typeof v === "string") return quote(k) + ":" + quote(v);
-      throw new TypeError("field " + k + " must be a string or null");
+      if (typeof v === "number" && Number.isSafeInteger(v)) return quote(k) + ":" + String(v);
+      throw new TypeError("field " + k + " must be a string, null or a safe integer");
     });
     return "{" + parts.join(",") + "}";
   }
@@ -79,7 +82,7 @@
 
   // An edit after the fact: new array of new objects, the target keeps its old hashes.
   function simulateTamper(records, eventId, field, newValue) {
-    if (HASH_FIELDS.indexOf(field) >= 0) throw new Error("refusing to edit " + field);
+    if (NOT_HASHED.indexOf(field) >= 0) throw new Error("refusing to edit " + field);
     var copy = records.map(function (r) { return Object.assign({}, r); });
     var target = copy.find(function (r) { return r.event_id === eventId; });
     if (!target) throw new Error("unknown event_id " + eventId);
