@@ -1,4 +1,5 @@
-# Single source of truth for rule -> MITRE ATT&CK technique and rule -> recommended analyst action.
+# Single source of truth for rule -> MITRE ATT&CK technique (and, for sensor-plane rules, the MITRE ATLAS
+# technique in atlas_id / atlas_name) and rule -> recommended analyst action.
 # Read by src/rule_catalog.py (used by src/investigate.py) and checked against docs/THREAT_MODEL.md
 # and detection-rules/*.yml by tests, so the three cannot drift apart.
 rules:
@@ -26,3 +27,19 @@ rules:
     mitre_id: T1070
     mitre_name: Indicator Removal
     action: Treat the log as untrusted from the broken record onward, restore it from the last verified copy, and open a security investigation into who had write access.
+  - title: Repeated Camera Freeze Suggests Replayed Feed
+    file: camera_freeze_replay.yml
+    level: high
+    mitre_id: T1565.002
+    mitre_name: Data Manipulation - Transmitted Data Manipulation
+    atlas_id: AML.T0015
+    atlas_name: Evade ML Model
+    action: Check the camera and its network path, compare the frozen frame ranges with what staff saw in the room, treat fall detection on that camera as blind until the feed is verified live, and keep the edge device's logs.
+  - title: Repeated Visibility Collapse Suggests Sensor Blinding
+    file: sensor_blinding.yml
+    level: medium
+    mitre_id: T1499
+    mitre_name: Endpoint Denial of Service
+    atlas_id: AML.T0015
+    atlas_name: Evade ML Model
+    action: Inspect the camera for covering, glare or tampering, review the visibility collapse windows against room activity, and arrange manual checks of the room until tracking is restored.

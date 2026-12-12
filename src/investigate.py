@@ -42,11 +42,13 @@ def build_incident(matches: list, events: list, chain_status: dict | None = None
         if title not in counts:
             order.append(title)
         counts[title] = counts.get(title, 0) + 1
-    rules = [
-        {"title": t, "level": catalog[t]["level"], "mitre_id": catalog[t]["mitre_id"],
-         "mitre_name": catalog[t]["mitre_name"], "action": catalog[t]["action"], "n_matches": counts[t]}
-        for t in sorted(order, key=lambda t: (-LEVELS.index(catalog[t]["level"]), t))
-    ]
+    rules = []
+    for t in sorted(order, key=lambda t: (-LEVELS.index(catalog[t]["level"]), t)):
+        rule = {"title": t, "level": catalog[t]["level"], "mitre_id": catalog[t]["mitre_id"],
+                "mitre_name": catalog[t]["mitre_name"], "action": catalog[t]["action"], "n_matches": counts[t]}
+        if catalog[t].get("atlas_id"):                   # sensor-plane rules also carry a MITRE ATLAS mapping
+            rule.update(atlas_id=catalog[t]["atlas_id"], atlas_name=catalog[t]["atlas_name"])
+        rules.append(rule)
 
     matched_real, synthetic_ids = [], []
     for m in matches:

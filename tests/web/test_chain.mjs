@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import Chain from "../../web/chain.js";
 import { loadEmbeddedFixture, loadEmbeddedScenario } from "./helpers.mjs";
 
-const SCENARIOS = ["clean_catch", "adl_near_miss", "insider_breach", "audit_tamper"];
+const SCENARIOS = ["clean_catch", "adl_near_miss", "insider_breach", "audit_tamper", "log_truncation", "camera_freeze"];
 const expectedOf = (name) => {
   const hc = loadEmbeddedScenario(name)["04_audit"].hash_chain;
   return { valid: hc.valid, verifiedCount: hc.verified_count, brokenAtEventId: hc.broken_at_event_id };

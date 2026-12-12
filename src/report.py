@@ -21,10 +21,11 @@ from src.audit import GENESIS_HASH, verify_audit_chain
 from src.classify import classify_fall
 from src.detect import run_sigma_rules
 from src.evaluate import EXPERIMENT_NAME, evaluate_run
+from src.extract import key_frames, sensor_flags
 from src.investigate import build_incident
 
 ROOT = Path(__file__).resolve().parent.parent
-SCENARIOS = ("clean_catch", "adl_near_miss", "insider_breach", "audit_tamper")
+SCENARIOS = ("clean_catch", "adl_near_miss", "insider_breach", "audit_tamper", "log_truncation", "camera_freeze")
 DEFAULT_SCENARIOS_DIR = ROOT / "scenarios"
 DEFAULT_RULES_DIR = ROOT / "detection-rules"
 
@@ -58,19 +59,7 @@ def _thresholds() -> dict:
 
 def _extract_doc(name, pose_csv: Path, fps: float, source: str) -> dict:
     df = pd.read_csv(pose_csv)
-    keys = df[df["landmark_id"].isin([11, 12, 23, 24])]
-    hips = keys[keys["landmark_id"].isin([23, 24])].groupby("frame_idx")[["x", "y"]].mean()
-    shoulders = keys[keys["landmark_id"].isin([11, 12])].groupby("frame_idx")[["x", "y"]].mean()
-    vis = keys.groupby("frame_idx")["visibility"].mean()
-    frames = [
-        {
-            "frame_idx": int(i),
-            "hip": {"x": round(float(hips.loc[i, "x"]), 4), "y": round(float(hips.loc[i, "y"]), 4)},
-            "shoulder": {"x": round(float(shoulders.loc[i, "x"]), 4), "y": round(float(shoulders.loc[i, "y"]), 4)},
-            "visibility": round(float(vis.loc[i]), 4),
-        }
-        for i in sorted(hips.index.intersection(shoulders.index))
-    ]
+    frames = key_frames(pose_csv)
     n_frames = int(df["frame_idx"].nunique())
     return {
         "stage": "extract", "scenario": name, "data_source": source,
@@ -80,6 +69,7 @@ def _extract_doc(name, pose_csv: Path, fps: float, source: str) -> dict:
         "raw_frames_persisted": 0,
         "privacy_note": "Only landmark coordinates are kept. Every video frame is discarded right after "
                         "pose extraction; no image is ever written.",
+        "sensor_flags": sensor_flags(frames),
         "frames": frames,
     }
 

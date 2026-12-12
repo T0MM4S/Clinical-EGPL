@@ -16,7 +16,7 @@ for (const name of ["clean_catch", "adl_near_miss"]) {
     const p = formatIncidentPanel(d, r, catalog);
     assert.deepEqual(Object.keys(p).sort(), ["incident", "ruleRows"]);
     assert.equal(p.incident, null);
-    assert.equal(p.ruleRows.length, 4);
+    assert.equal(p.ruleRows.length, 6);
     assert.ok(p.ruleRows.every((x) => x.matched === false && x.matchCount === 0));
     assert.deepEqual(p.ruleRows.map((x) => x.title), d.rules.map((x) => x.title));
   });

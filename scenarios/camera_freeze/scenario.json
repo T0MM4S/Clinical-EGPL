@@ -1,0 +1,8 @@
+{
+  "name": "camera_freeze",
+  "title": "The camera feed freezes",
+  "description": "Three times the camera repeats one frame for about 1.6 seconds. The pose data shows only a person standing, so a fall in the room would go unseen. The edge sensor writes each frozen episode to the audit log and a Sigma rule fires on the repeats. Only an exactly repeated frame is caught, not a replay that keeps its recorded jitter.",
+  "ground_truth_fall": true,
+  "fps": 10,
+  "data_source": "synthetic_pose_fixture"
+}

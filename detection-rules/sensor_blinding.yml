@@ -1,0 +1,38 @@
+title: Visibility Collapse Event
+id: 9e4a1c77-3d52-4b68-8f0a-1c5d7e2b6a33
+name: visibility_collapse_event
+status: experimental
+description: Base rule for the sensor-blinding correlation. Not reported on its own.
+author: Patient Safety AI Lab (synthetic demo)
+date: 2026-12-07
+logsource:
+    category: access_log
+    product: patient_safety_lab
+detection:
+    selection:
+        action: visibility_collapse
+    condition: selection
+level: informational
+---
+title: Repeated Visibility Collapse Suggests Sensor Blinding
+id: 2a6b8d30-5e71-4c94-a3f2-8d1e4b7c9a44
+status: experimental
+description: >
+    The edge sensor logged 2 or more visibility collapses (the 5-frame mean pose visibility below 0.3 for
+    10 or more consecutive frames) within 10 minutes. Repeated loss of tracking can be a covered, blinded
+    or tampered camera, or ordinary occlusion. The threshold is calibrated on synthetic clips only.
+author: Patient Safety AI Lab (synthetic demo)
+date: 2026-12-07
+correlation:
+    type: event_count
+    rules:
+        - visibility_collapse_event
+    group-by:
+        - actor_id
+    timespan: 10m
+    condition:
+        gte: 2
+falsepositives:
+    - Heavy occlusion by staff or equipment around the bed
+    - A lighting failure in the room
+level: medium

@@ -19,6 +19,12 @@ MODEL_PATH = Path(__file__).resolve().parent.parent / "models" / "pose_landmarke
 MODEL_SHA256 = "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a"
 DEFAULT_FPS = 30.0
 
+# Sensor-plane checks (Phase 4). They run on the per-frame torso summary, never on images.
+FREEZE_MIN_FRAMES = 15          # identical hip AND shoulder coordinates for this many frames in a row
+VISIBILITY_COLLAPSE_BELOW = 0.3 # the classifier also ignores frames under this visibility
+VISIBILITY_COLLAPSE_MIN_FRAMES = 10
+VISIBILITY_WINDOW = 5           # trailing mean over this many frames
+
 
 def verify_model_digest(model_path, expected_sha256: str) -> None:
     """Check the model file exists and its SHA-256 equals expected_sha256.
@@ -165,3 +171,89 @@ def extract_pose_sequence(video_path: str, output_path: str, detector=None, mode
             detector.close()
         if tmp_name is not None and os.path.exists(tmp_name):
             os.remove(tmp_name)
+
+
+def key_frames(pose_csv) -> list:
+    """One summary per frame from an extract CSV: hip and shoulder means plus mean visibility.
+
+    This is exactly what the 01_extract checkpoint stores (coordinates rounded to 4 decimals, so two frames
+    count as identical when they agree to 4 decimals). Frames missing either the hips or the shoulders are
+    skipped.
+    """
+    import pandas as pd
+    df = pd.read_csv(pose_csv)
+    keys = df[df["landmark_id"].isin([11, 12, 23, 24])]
+    hips = keys[keys["landmark_id"].isin([23, 24])].groupby("frame_idx")[["x", "y"]].mean()
+    shoulders = keys[keys["landmark_id"].isin([11, 12])].groupby("frame_idx")[["x", "y"]].mean()
+    vis = keys.groupby("frame_idx")["visibility"].mean()
+    return [
+        {
+            "frame_idx": int(i),
+            "hip": {"x": round(float(hips.loc[i, "x"]), 4), "y": round(float(hips.loc[i, "y"]), 4)},
+            "shoulder": {"x": round(float(shoulders.loc[i, "x"]), 4), "y": round(float(shoulders.loc[i, "y"]), 4)},
+            "visibility": round(float(vis.loc[i]), 4),
+        }
+        for i in sorted(hips.index.intersection(shoulders.index))
+    ]
+
+
+def _runs(flags, min_len):
+    """[start, end] index pairs (inclusive) of every run of True that is at least min_len long."""
+    out, start = [], None
+    for i, f in enumerate(list(flags) + [False]):
+        if f and start is None:
+            start = i
+        elif not f and start is not None:
+            if i - start >= min_len:
+                out.append((start, i - 1))
+            start = None
+    return out
+
+
+def torso_angle_deg(frame) -> float:
+    """Angle of the hip-to-shoulder segment from vertical, 0 = upright, 90 = horizontal."""
+    dx = frame["shoulder"]["x"] - frame["hip"]["x"]
+    dy = frame["hip"]["y"] - frame["shoulder"]["y"]
+    return math.degrees(math.atan2(abs(dx), dy))
+
+
+def sensor_flags(frames: list) -> dict:
+    """Detect a frozen feed and a visibility collapse from a list of key_frames().
+
+    camera_freeze: at least FREEZE_MIN_FRAMES consecutive frames whose hip AND shoulder coordinates are
+        identical (so the torso-angle change is exactly zero). One episode per run. A live camera always
+        jitters; a repeated frame does not. A replay that keeps the recorded jitter is NOT caught.
+    visibility_collapse: the trailing VISIBILITY_WINDOW-frame mean visibility stays below
+        VISIBILITY_COLLAPSE_BELOW for at least VISIBILITY_COLLAPSE_MIN_FRAMES consecutive frames.
+    Episodes carry the real frame_idx of their first and last frame.
+    """
+    n = len(frames)
+    same = [False] * n
+    for i in range(1, n):
+        a, b = frames[i - 1], frames[i]
+        same[i] = a["hip"] == b["hip"] and a["shoulder"] == b["shoulder"]
+    # a frozen run of k identical frames is k-1 "same as previous" flags plus the frame that started it
+    freezes = []
+    for start, end in _runs(same, FREEZE_MIN_FRAMES - 1):
+        first = start - 1
+        freezes.append({"start_frame": frames[first]["frame_idx"], "end_frame": frames[end]["frame_idx"],
+                        "n_frames": end - first + 1})
+    vis = [f["visibility"] for f in frames]
+    window = [sum(vis[max(0, i - VISIBILITY_WINDOW + 1):i + 1]) / len(vis[max(0, i - VISIBILITY_WINDOW + 1):i + 1])
+              for i in range(n)]
+    collapses = []
+    for start, end in _runs([w < VISIBILITY_COLLAPSE_BELOW for w in window], VISIBILITY_COLLAPSE_MIN_FRAMES):
+        collapses.append({"start_frame": frames[start]["frame_idx"], "end_frame": frames[end]["frame_idx"],
+                          "n_frames": end - start + 1,
+                          "min_window_visibility": round(min(window[start:end + 1]), 4)})
+    angles = [torso_angle_deg(f) for f in frames]
+    return {
+        "freeze_min_frames": FREEZE_MIN_FRAMES,
+        "visibility_below": VISIBILITY_COLLAPSE_BELOW,
+        "visibility_min_frames": VISIBILITY_COLLAPSE_MIN_FRAMES,
+        "visibility_window_frames": VISIBILITY_WINDOW,
+        "max_torso_angle_delta_deg": round(max((abs(b - a) for a, b in zip(angles, angles[1:])), default=0.0), 3),
+        "min_window_visibility": round(min(window), 4) if window else None,
+        "camera_freeze": freezes,
+        "visibility_collapse": collapses,
+    }

@@ -9,16 +9,20 @@ EXPECTED_TITLES = {
     "Bulk Telemetry Exfiltration By One Account",
     "Repeated Break-Glass Access By One Account",
     "Audit Log Chain Integrity Failure",
+    "Repeated Camera Freeze Suggests Replayed Feed",
+    "Repeated Visibility Collapse Suggests Sensor Blinding",
 }
 
 
-def test_catalog_has_exactly_the_four_phase_2_rules():
+def test_catalog_has_exactly_the_six_rules():
     assert set(load_catalog()) == EXPECTED_TITLES
 
 
 def test_every_entry_is_complete_and_well_formed():
     for title, e in load_catalog().items():
         assert re.fullmatch(r"T\d{4}(\.\d{3})?", e["mitre_id"]), title
+        if "atlas_id" in e:
+            assert re.fullmatch(r"AML\.T\d{4}(\.\d{3})?", e["atlas_id"]) and e["atlas_name"].strip(), title
         assert e["mitre_name"].strip() and e["action"].strip(), title
         assert e["level"] in LEVELS, title
         assert re.fullmatch(r"[a-z_]+\.yml", e["file"]), title
@@ -36,3 +40,17 @@ def test_missing_catalog_raises_file_not_found(tmp_path):
 
 def test_catalog_lives_in_docs():
     assert CATALOG_PATH.name == "rule_catalog.yml" and CATALOG_PATH.parent.name == "docs"
+
+
+def test_only_the_sensor_plane_rules_carry_an_atlas_mapping():
+    cat = load_catalog()
+    assert {t for t, e in cat.items() if "atlas_id" in e} == {
+        "Repeated Camera Freeze Suggests Replayed Feed", "Repeated Visibility Collapse Suggests Sensor Blinding"}
+    assert all(e["atlas_id"] == "AML.T0015" for e in cat.values() if "atlas_id" in e)
+
+
+def test_half_an_atlas_mapping_is_refused(tmp_path):
+    p = tmp_path / "c.yml"
+    p.write_text("rules:\n  - {title: T, file: t.yml, level: low, mitre_id: T1000, mitre_name: N, action: A, atlas_id: AML.T0015}\n")
+    with pytest.raises(ValueError, match="atlas"):
+        load_catalog(p)

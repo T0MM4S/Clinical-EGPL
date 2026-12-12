@@ -1,6 +1,6 @@
 # Threat Model: Clinical Edge Privacy Lab
 
-Scope: the Phase 1 + Phase 2 pipeline in this repository, run on **synthetic data only**. This is a demonstration
+Scope: the Phase 1 to Phase 4 pipeline in this repository, run on **synthetic data only**. This is a demonstration
 of method. It is not an assessment of any company's systems and makes no HIPAA or other compliance claim.
 
 ## Assets
@@ -8,7 +8,9 @@ of method. It is not an assessment of any company's systems and makes no HIPAA o
 | Asset | Why it matters |
 | --- | --- |
 | Pose landmarks (CSV) | The only patient-derived data kept. Raw video is never persisted. |
-| Access audit log (JSONL) | Evidence of who viewed which alerts and pose data. |
+| Access audit log (JSONL) | Evidence of who viewed which alerts and pose data, plus heartbeats and sensor anomalies. |
+| Chain checkpoint (JSON) | A signed Merkle root and tail that lets truncation of the log be noticed. |
+| Signing key | Whoever holds it can forge records and checkpoints. The one in this repo is public (T11). |
 | Pose model file | A swapped model silently changes what the detector sees. |
 | Detection rules | A weakened rule is a silent blind spot. |
 
@@ -21,7 +23,7 @@ video -> [extract] -> landmarks -> [classify] -> alerts -> [audit log] -> [detec
 ```
 
 Boundary 1 is the video-to-landmark step: nothing past `src/extract.py::extract_pose_sequence` holds an image.
-Boundary 2 is the audit log: after it is written, its integrity is checked by `src/audit.py::verify_audit_chain`.
+Boundary 2 is the audit log: after it is written, its integrity is checked by `src/audit.py::verify_audit_chain`, and its tail is anchored by `src/anchor.py::verify_chain_checkpoint`.
 
 ## Threats and controls
 
@@ -32,27 +34,36 @@ Boundary 2 is the audit log: after it is written, its integrity is checked by `s
 | T3 | Insider browses patients outside their assigned ward | `src/audit.py::log_access_event` records every access | Off-Ward Access To Patient Monitoring Data | Charge nurses are exempt by design; legitimate cover looks the same as misuse. |
 | T4 | Insider bulk-collects alerts or pose data | `src/audit.py::log_access_event` | Bulk Telemetry Exfiltration By One Account | Thresholds are calibrated on synthetic traffic only. A slow scrape stays under them. |
 | T5 | Emergency override (break-glass) abused | `src/audit.py::log_access_event` | Repeated Break-Glass Access By One Account | A single abusive override is not flagged. |
-| T6 | Audit log edited, reordered, or interior records deleted | `src/audit.py::verify_audit_chain`; `src/detect.py::run_sigma_rules` injects a synthetic event when the chain breaks | Audit Log Chain Integrity Failure | See the tamper-evidence scope below. |
-| T7 | Attacker with write access rewrites the log and recomputes the chain | none | none | **Not mitigated.** |
-| T8 | Final trailing record deleted | none | none | **Not detectable** without an external anchor. |
+| T6 | Audit log edited, reordered, or interior records deleted | `src/audit.py::verify_audit_chain` checks hashes, links, signatures and `seq`; `src/detect.py::run_sigma_rules` injects a synthetic event when the chain breaks | Audit Log Chain Integrity Failure | See the tamper-evidence scope below. |
+| T7 | Attacker with write access rewrites the log and recomputes the chain | Every record carries an ECDSA P-256 signature over its `record_hash` (`src/signing.py::get_dev_signer`); `src/audit.py::verify_audit_chain` verifies each signature against the recomputed hash | Audit Log Chain Integrity Failure | **Mitigated with caveats.** An attacker without the signing key cannot produce valid signatures. The key in this repo is public by design (T11), so the protection is only as good as key custody. |
+| T8 | Final trailing records deleted | Signed external checkpoint with a Merkle root over every `record_hash` (`src/anchor.py::verify_chain_checkpoint`); heartbeats every 10 records make a missing tail visible | Audit Log Chain Integrity Failure (the anchor failure feeds the same rule) | **Mitigated with caveats.** The chain alone still cannot see a deleted tail, because the survivors stay contiguous and correctly signed. Only a checkpoint stored where the log writer cannot edit it catches this, and that storage is simulated here. |
 | T9 | Vulnerable or malicious dependency | `.github/workflows/security-ci.yml` runs bandit and pip-audit; `requirements-dev.txt` pins tools | CI failure | Advisories published after the last CI run. |
 | T10 | Calibration on synthetic data mistaken for real-world performance | `src/report.py::export_checkpoints` states caveats in every checkpoint | none | Readers who skip the caveats. |
+| T11 | Signing key compromised or, as here, public | `keys/dev/INSECURE-ec-p256-private.pem` is committed on purpose so builds are reproducible; the `Signer` interface in `src/signing.py` is where a TPM, HSM or KMS would plug in | none | **Key compromise voids non-repudiation.** Anyone who can read this repository can forge a valid signature, so signatures here prove integrity only against parties without key access. Production custody is simulated, not built. |
+| T12 | Sensor spoofing: a frozen or replayed camera feed, or a blinded camera | `src/extract.py::sensor_flags` flags 15 or more identical frames and a collapse of mean visibility; the anomalies are written to the audit log as `camera_freeze` and `visibility_collapse` events | Repeated Camera Freeze Suggests Replayed Feed; Repeated Visibility Collapse Suggests Sensor Blinding | Only an exactly repeated frame is caught: a replay that keeps its recorded jitter, a slow substitution, or an attacker who also controls the edge device's log all pass. Thresholds are calibrated on synthetic clips. |
 
 ## Tamper-evidence scope (read this before relying on the audit log)
 
 Each record's `record_hash` is `SHA-256( prev_hash + canonical_json )`, where `canonical_json` is
 `json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)` over every field except
-`prev_hash` and `record_hash`. The first record's `prev_hash` is the **genesis value** `"0" * 64` (64 zeros);
-verifiers treat that exact value as the chain root.
+`prev_hash`, `record_hash` and `signature`. `seq` and `key_id` are hashed. The first record's `prev_hash` is the
+**genesis value** `"0" * 64` (64 zeros); verifiers treat that exact value as the chain root. Each record's
+`signature` is an ECDSA P-256 signature (raw 64-byte `r || s`, hex) over the hex string of its `record_hash`.
 
-The chain **detects casual editing, deletion, or reordering of interior records.**
+The chain **detects casual editing, deletion, or reordering of interior records**, and the signatures and `seq`
+turn that from tamper-evident into tamper-resistant **under one assumption: the signing key stays out of the
+attacker's hands.** The dev key in this repository is public (T11), so that assumption is simulated.
 
-The chain **cannot**:
+The chain still **cannot**, on its own:
 
-- stop an attacker with write access from recomputing the chain forward from a modified record, and
-- detect deletion of the final, trailing record, because nothing after it refers to it. Detecting that needs an
-  external checkpoint or anchor (for example the head hash stored somewhere the log writer cannot edit). That is
-  not built in Phase 2.
+- detect deletion of the final, trailing record. The surviving records stay contiguous and correctly signed, so
+  `verify_audit_chain` reports `valid` and `seq_ok` as true. Only the signed external checkpoint catches it
+  (`src/anchor.py`), together with the missing heartbeat. A checkpoint stored next to the log is only as safe as
+  the log, so real deployments must keep it elsewhere.
+- stop a holder of the signing key from recomputing the chain and signing it again.
+
+Before Phase 4 the chain could not stop an attacker from recomputing the chain forward from a modified record.
+That is now stopped by the signatures, with the key-custody caveat above.
 
 Appends assume a single writer. Concurrent writers can interleave and break the chain.
 
@@ -76,9 +87,13 @@ Mappings to MITRE ATT&CK and the recommended analyst action live in one place, `
 | `detection-rules/bulk_telemetry_exfiltration.yml` | Bulk Telemetry Exfiltration By One Account | T1213 Data from Information Repositories | high |
 | `detection-rules/break_glass_abuse.yml` | Repeated Break-Glass Access By One Account | T1548 Abuse Elevation Control Mechanism | high |
 | `detection-rules/audit_tamper_or_telemetry_drop.yml` | Audit Log Chain Integrity Failure | T1070 Indicator Removal | critical |
+| `detection-rules/camera_freeze_replay.yml` | Repeated Camera Freeze Suggests Replayed Feed | T1565.002 Data Manipulation - Transmitted Data Manipulation; ATLAS AML.T0015 Evade ML Model | high |
+| `detection-rules/sensor_blinding.yml` | Repeated Visibility Collapse Suggests Sensor Blinding | T1499 Endpoint Denial of Service; ATLAS AML.T0015 Evade ML Model | medium |
 
-## Out of scope for Phase 2
+The two sensor-plane mappings are best-fit analogies chosen by the lab, not endorsed classifications.
 
-- Heartbeat-gap or telemetry-drop detection: there is no heartbeat in the log schema or generator. The fourth rule
-  is scoped to chain integrity failure only. Heartbeat telemetry is Phase 3.
-- External anchoring of the chain head, multi-writer locking, and calibration on real traffic.
+## Out of scope
+
+- Real key management, attribute-based access control, crypto-shredding, SBOM or provenance attestation, and any
+  real backend, endpoint or database. Those need real data and belong to a productization phase.
+- Multi-writer locking and calibration on real traffic.

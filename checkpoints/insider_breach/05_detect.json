@@ -30,6 +30,20 @@
       "type": "correlation",
       "level": "high",
       "description": "One account used the emergency override (break_glass) 5 or more times within an hour. Break-glass exists for emergencies, so repeated use looks like a misused or shared credential. The threshold is above the largest normal count on synthetic traffic. A single abusive override is not caught."
+    },
+    {
+      "title": "Repeated Camera Freeze Suggests Replayed Feed",
+      "id": "7c2d9e54-8b36-4a0f-b1d2-6e4a5f3c8d22",
+      "type": "correlation",
+      "level": "high",
+      "description": "The edge sensor logged 3 or more frozen-feed episodes (15 or more consecutive frames with identical hip and shoulder coordinates) within 10 minutes. A feed that repeatedly freezes is blind to what happens in the room, and a replayed or looped feed looks the same. Only an exactly repeated frame is detected: a replay that keeps its recorded jitter is not caught, and the threshold is calibrated on synthetic clips only."
+    },
+    {
+      "title": "Repeated Visibility Collapse Suggests Sensor Blinding",
+      "id": "2a6b8d30-5e71-4c94-a3f2-8d1e4b7c9a44",
+      "type": "correlation",
+      "level": "medium",
+      "description": "The edge sensor logged 2 or more visibility collapses (the 5-frame mean pose visibility below 0.3 for 10 or more consecutive frames) within 10 minutes. Repeated loss of tracking can be a covered, blinded or tampered camera, or ordinary occlusion. The threshold is calibrated on synthetic clips only."
     }
   ],
   "n_matches": 36,

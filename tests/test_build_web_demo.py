@@ -51,9 +51,9 @@ def test_rule_catalog_is_serialised_as_json(tmp_path):
     out = tmp_path / "index.html"
     build_bundle(str(CHECKPOINTS), str(out))
     cat = bundle_of(out.read_text(encoding="utf-8"))["rule_catalog"]
-    assert len(cat) == 4
+    assert len(cat) == 6
     assert {"title", "file", "level", "mitre_id", "mitre_name", "action"} <= set(cat[0])
-    assert {c["mitre_id"] for c in cat} == {"T1078", "T1213", "T1548", "T1070"}
+    assert {c["mitre_id"] for c in cat} == {"T1078", "T1213", "T1548", "T1070", "T1565.002", "T1499"}
 
 
 def test_output_is_deterministic(tmp_path):

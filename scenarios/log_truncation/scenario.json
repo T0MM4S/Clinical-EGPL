@@ -1,0 +1,8 @@
+{
+  "name": "log_truncation",
+  "title": "The last records of the audit log are deleted",
+  "description": "The same fall is detected. Afterwards the final 8 records of the access log are deleted. The remaining records still chain, still carry valid signatures and still count 1, 2, 3 in order, so the chain alone sees nothing wrong. The signed external checkpoint taken earlier no longer matches, and a heartbeat is missing.",
+  "ground_truth_fall": true,
+  "fps": 10,
+  "data_source": "synthetic_pose_fixture"
+}

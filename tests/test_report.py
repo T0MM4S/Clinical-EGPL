@@ -29,8 +29,9 @@ def load(d, fname):
     return json.loads((d / fname).read_text())
 
 
-def test_scenarios_are_the_four_named_ones():
-    assert tuple(SCENARIOS) == ("clean_catch", "adl_near_miss", "insider_breach", "audit_tamper")
+def test_scenarios_are_the_six_named_ones():
+    assert tuple(SCENARIOS) == ("clean_catch", "adl_near_miss", "insider_breach", "audit_tamper",
+                                "log_truncation", "camera_freeze")
 
 
 @pytest.mark.parametrize("name", SCENARIOS)
@@ -74,7 +75,7 @@ def test_insider_breach_is_caught_by_both_rules(tmp_path, uri):
     assert all({"rule_title", "event_id", "matched", "timestamp", "room_id", "action"} <= set(m)
                for m in det["matches"])
     from src.rule_catalog import load_catalog
-    assert {r["title"] for r in det["rules"]} >= set(load_catalog())      # all four reportable rules are listed
+    assert {r["title"] for r in det["rules"]} >= set(load_catalog())      # all six reportable rules are listed
     assert set(det["matches_by_rule"]) <= {r["title"] for r in det["rules"]}
 
 

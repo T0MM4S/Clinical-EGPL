@@ -1,0 +1,157 @@
+{
+  "stage": "detect",
+  "scenario": "camera_freeze",
+  "engine": "pySigma SigmaMatcher",
+  "rules": [
+    {
+      "title": "Audit Log Chain Integrity Failure",
+      "id": "7febcd08-f7ef-47a7-9d52-0eaed17822b9",
+      "type": "detection",
+      "level": "critical",
+      "description": "The access log's SHA-256 hash chain does not verify: a record was edited, deleted from the middle, or reordered. The event is synthesised by the detection stage (action chain_integrity_failure); it is not a line in the log. Scope is chain integrity only. Deleting the final record, or a rewrite that recomputes the chain, is not detected (docs/THREAT_MODEL.md). Heartbeat-gap detection is Phase 3."
+    },
+    {
+      "title": "Bulk Telemetry Exfiltration By One Account",
+      "id": "05082dd1-1404-4c9a-accf-c985e5224b24",
+      "type": "correlation",
+      "level": "high",
+      "description": "One account viewed 20 or more alerts or pose records, combined, within 5 minutes. The threshold sits above the largest normal burst measured on this lab's synthetic traffic (tests/test_audit.py::test_calibration_clean_traffic_stays_under_rule_thresholds), so it says nothing about real clinical traffic. A slow scrape under the threshold is not caught."
+    },
+    {
+      "title": "Off-Ward Access To Patient Monitoring Data",
+      "id": "58cd2441-4d70-42b7-99db-171e974a38be",
+      "type": "detection",
+      "level": "medium",
+      "description": "A clinician viewed alerts or pose data for a room that is not on their assigned ward. Room ids look like \"<WARD>-<NN>\". The log parser derives room_ward from room_id and the rule requires it to equal assigned_ward, so a blank or mismatched assigned_ward is flagged. Matching is case-insensitive, as Sigma string matching is. Only charge_nurse is exempt; every other role (nurse, physician, virtual_sitter, secops_admin) is subject to the rule. Only view_alert and view_pose are selected: break_glass is governed by break_glass_abuse.yml."
+    },
+    {
+      "title": "Repeated Break-Glass Access By One Account",
+      "id": "c8dbdef6-e09c-46b8-8f05-74b2c539f5e0",
+      "type": "correlation",
+      "level": "high",
+      "description": "One account used the emergency override (break_glass) 5 or more times within an hour. Break-glass exists for emergencies, so repeated use looks like a misused or shared credential. The threshold is above the largest normal count on synthetic traffic. A single abusive override is not caught."
+    },
+    {
+      "title": "Repeated Camera Freeze Suggests Replayed Feed",
+      "id": "7c2d9e54-8b36-4a0f-b1d2-6e4a5f3c8d22",
+      "type": "correlation",
+      "level": "high",
+      "description": "The edge sensor logged 3 or more frozen-feed episodes (15 or more consecutive frames with identical hip and shoulder coordinates) within 10 minutes. A feed that repeatedly freezes is blind to what happens in the room, and a replayed or looped feed looks the same. Only an exactly repeated frame is detected: a replay that keeps its recorded jitter is not caught, and the threshold is calibrated on synthetic clips only."
+    },
+    {
+      "title": "Repeated Visibility Collapse Suggests Sensor Blinding",
+      "id": "2a6b8d30-5e71-4c94-a3f2-8d1e4b7c9a44",
+      "type": "correlation",
+      "level": "medium",
+      "description": "The edge sensor logged 2 or more visibility collapses (the 5-frame mean pose visibility below 0.3 for 10 or more consecutive frames) within 10 minutes. Repeated loss of tracking can be a covered, blinded or tampered camera, or ordinary occlusion. The threshold is calibrated on synthetic clips only."
+    }
+  ],
+  "n_matches": 1,
+  "matches_by_rule": {
+    "Repeated Camera Freeze Suggests Replayed Feed": 1
+  },
+  "verdict": "alert",
+  "incident": {
+    "incident_id": "INC-2d82555a0c49",
+    "severity": "high",
+    "affected_actor_ids": [
+      "sys-edge-01"
+    ],
+    "rules": [
+      {
+        "title": "Repeated Camera Freeze Suggests Replayed Feed",
+        "level": "high",
+        "mitre_id": "T1565.002",
+        "mitre_name": "Data Manipulation - Transmitted Data Manipulation",
+        "action": "Check the camera and its network path, compare the frozen frame ranges with what staff saw in the room, treat fall detection on that camera as blind until the feed is verified live, and keep the edge device's logs.",
+        "n_matches": 1,
+        "atlas_id": "AML.T0015",
+        "atlas_name": "Evade ML Model"
+      }
+    ],
+    "recommended_actions": [
+      "Check the camera and its network path, compare the frozen frame ranges with what staff saw in the room, treat fall detection on that camera as blind until the feed is verified live, and keep the edge device's logs."
+    ],
+    "chain_status": {
+      "valid": true,
+      "verified_count": 63,
+      "broken_at_event_id": null,
+      "seq_ok": true,
+      "signatures_valid": true,
+      "first_bad_seq": null,
+      "first_bad_signature_event_id": null
+    },
+    "anchor_status": {
+      "anchored": true,
+      "reason": null,
+      "reasons": [],
+      "expected_last_seq": 63,
+      "actual_last_seq": 63,
+      "missing_heartbeat_seqs": [],
+      "records_after_checkpoint": 0
+    },
+    "timeline": [
+      {
+        "event_id": "evt-sensor-camera_freeze-01",
+        "seq": 61,
+        "timestamp": "2026-01-12T09:00:00Z",
+        "actor_id": "sys-edge-01",
+        "role": "edge_sensor",
+        "assigned_ward": "SYS",
+        "room_id": "SYS-00",
+        "action": "camera_freeze",
+        "resource": "frames:8-23",
+        "incident_id": null,
+        "key_id": "dev-ec-p256-01",
+        "prev_hash": "63a73c30a850776105bd717b115e8795523156d4589c6b803c38626b1c9ee6b0",
+        "record_hash": "906608d5540c4808ab785459a89652d034b97fe444cf02a861c1c30509586bdc",
+        "signature": "6b7ddc5e4b53faadc5dcedbdee2cb24e59d8f92d4d7e49b7e0ef7455309ac6e8f56e3d48449ffecac43701005f2bb78f984239bad347946a01939bd60d79485f"
+      },
+      {
+        "event_id": "evt-sensor-camera_freeze-02",
+        "seq": 62,
+        "timestamp": "2026-01-12T09:00:02Z",
+        "actor_id": "sys-edge-01",
+        "role": "edge_sensor",
+        "assigned_ward": "SYS",
+        "room_id": "SYS-00",
+        "action": "camera_freeze",
+        "resource": "frames:28-43",
+        "incident_id": null,
+        "key_id": "dev-ec-p256-01",
+        "prev_hash": "906608d5540c4808ab785459a89652d034b97fe444cf02a861c1c30509586bdc",
+        "record_hash": "b0a0af55c6f48e49c7b647f485b22ae9395b88ec990e8dbef25b3642bdaaf0d9",
+        "signature": "64901d618089ff6b6dbb3823c9b43ec2d8ee784a8d988d5cca432cbd0789d3961f0d03540dc1e57f5a66e9744e99da884bb9df5ecc5f61daf021638d694b141d"
+      },
+      {
+        "event_id": "evt-sensor-camera_freeze-03",
+        "seq": 63,
+        "timestamp": "2026-01-12T09:00:04Z",
+        "actor_id": "sys-edge-01",
+        "role": "edge_sensor",
+        "assigned_ward": "SYS",
+        "room_id": "SYS-00",
+        "action": "camera_freeze",
+        "resource": "frames:48-63",
+        "incident_id": null,
+        "key_id": "dev-ec-p256-01",
+        "prev_hash": "b0a0af55c6f48e49c7b647f485b22ae9395b88ec990e8dbef25b3642bdaaf0d9",
+        "record_hash": "334c79eaf536112d9e4cd539834f26eab1ae306a5dd67209fc109b239dad5897",
+        "signature": "7b7a5d6ab645b80230e6ad1efc106f0da14e118797a478cb909a3350b2ad34d69897a3135e69582a197d14795073e427ba8e4ab0b80442e904e80caceedf8338"
+      }
+    ]
+  },
+  "matches": [
+    {
+      "rule_title": "Repeated Camera Freeze Suggests Replayed Feed",
+      "event_id": "evt-sensor-camera_freeze-03",
+      "matched": true,
+      "synthetic": false,
+      "timestamp": "2026-01-12T09:00:04Z",
+      "actor_id": "sys-edge-01",
+      "assigned_ward": "SYS",
+      "room_id": "SYS-00",
+      "action": "camera_freeze"
+    }
+  ]
+}

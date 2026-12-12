@@ -1,0 +1,39 @@
+title: Camera Freeze Event
+id: 3b0f4f68-5d1c-4f43-9a0e-2f7b6c1d9a11
+name: camera_freeze_event
+status: experimental
+description: Base rule for the camera-freeze correlation. Not reported on its own.
+author: Patient Safety AI Lab (synthetic demo)
+date: 2026-12-07
+logsource:
+    category: access_log
+    product: patient_safety_lab
+detection:
+    selection:
+        action: camera_freeze
+    condition: selection
+level: informational
+---
+title: Repeated Camera Freeze Suggests Replayed Feed
+id: 7c2d9e54-8b36-4a0f-b1d2-6e4a5f3c8d22
+status: experimental
+description: >
+    The edge sensor logged 3 or more frozen-feed episodes (15 or more consecutive frames with identical
+    hip and shoulder coordinates) within 10 minutes. A feed that repeatedly freezes is blind to what
+    happens in the room, and a replayed or looped feed looks the same. Only an exactly repeated frame
+    is detected: a replay that keeps its recorded jitter is not caught, and the threshold is calibrated on
+    synthetic clips only.
+author: Patient Safety AI Lab (synthetic demo)
+date: 2026-12-07
+correlation:
+    type: event_count
+    rules:
+        - camera_freeze_event
+    group-by:
+        - actor_id
+    timespan: 10m
+    condition:
+        gte: 3
+falsepositives:
+    - A camera whose driver repeats the last frame during a brief hardware stall
+level: high
