@@ -6,3 +6,4 @@ venv/
 mlruns/
 .DS_Store
 *.mp4
+*.whl
