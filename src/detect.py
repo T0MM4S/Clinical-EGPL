@@ -75,7 +75,10 @@ def run_sigma_rules(log_path: str, rules_dir: str) -> list[dict]:
         events = _load_events(log_path)          # validates every line first (line-numbered errors)
         chain = verify_audit_chain(str(log_path))
         if not chain["valid"]:
-            events.append(_meta_tamper_event(events, str(chain["broken_at_event_id"])))
+            # A hash break names its record; a log that only fails its signatures or seq (recomputed
+            # chain) names the first record whose signature failed.
+            culprit = chain["broken_at_event_id"] or chain["first_bad_signature_event_id"]
+            events.append(_meta_tamper_event(events, str(culprit)))
         matches = SigmaMatcher(collection).bulk_match(events)
     except SigmaError as exc:
         raise ValueError(f"invalid Sigma rule set in {rules_dir}: {exc}") from exc

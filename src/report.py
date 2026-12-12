@@ -37,8 +37,10 @@ CAVEATS = [
     "not real-world coverage.",
     "The bulk-exfiltration rule counts alert and pose views together with a threshold calibrated on this "
     "lab's own synthetic traffic; a slow pull that stays under the threshold would not be caught.",
-    "The audit hash chain detects edited, reordered or interior-deleted records. It does not detect deletion "
-    "of the final record, or a rewrite that recomputes the chain.",
+    "The audit chain detects edited, reordered or interior-deleted records, and its ECDSA signatures stop a "
+    "rewrite that recomputes the hashes. The signing key is a committed INSECURE development key, so the "
+    "signatures show integrity only against parties without key access. The chain alone cannot see deletion "
+    "of the final records; only the signed external checkpoint can.",
     "This is a demonstration of method, not an assessment of any company's systems.",
 ]
 

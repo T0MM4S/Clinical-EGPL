@@ -3,12 +3,13 @@
   "scenario": "audit_tamper",
   "n_events": 60,
   "by_action": {
-    "view_alert": 34,
+    "view_alert": 29,
     "view_pose": 23,
-    "break_glass": 3
+    "heartbeat": 6,
+    "break_glass": 2
   },
-  "n_actors": 15,
-  "first_timestamp": "2026-01-12T07:06:00Z",
+  "n_actors": 16,
+  "first_timestamp": "2026-01-12T07:33:12Z",
   "last_timestamp": "2026-01-12T18:57:27Z",
   "raw_video_resources": 0,
   "hash_chain": {
@@ -16,24 +17,16 @@
     "genesis": "0000000000000000000000000000000000000000000000000000000000000000",
     "valid": false,
     "verified_count": 30,
-    "broken_at_event_id": "6013e022-53cd-4ee8-af02-ecd434a71692"
+    "broken_at_event_id": "22210d76-d4cf-43c1-9a3b-0fe3d1262cc8",
+    "seq_ok": true,
+    "signatures_valid": false,
+    "first_bad_seq": null,
+    "first_bad_signature_event_id": "22210d76-d4cf-43c1-9a3b-0fe3d1262cc8"
   },
   "events": [
     {
-      "event_id": "d5a341b7-b984-4002-8579-adc39238c6a1",
-      "timestamp": "2026-01-12T07:06:00Z",
-      "actor_id": "u-physician-02",
-      "role": "physician",
-      "assigned_ward": "CARD",
-      "room_id": "CARD-10",
-      "action": "view_alert",
-      "resource": "alert:CARD-10-9141",
-      "incident_id": null,
-      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
-      "record_hash": "35fe6c40f08a35ce6ea14adfc35dde7380f152b4c2c8498f7961c06c03b055af"
-    },
-    {
-      "event_id": "becf0c0d-b495-448a-b6dc-679c0e2ec3c6",
+      "event_id": "39f303d9-54fa-4640-86b8-8c5e424f6311",
+      "seq": 1,
       "timestamp": "2026-01-12T07:33:12Z",
       "actor_id": "u-nurse-01",
       "role": "nurse",
@@ -42,24 +35,14 @@
       "action": "view_alert",
       "resource": "alert:ICU-03-2755",
       "incident_id": null,
-      "prev_hash": "35fe6c40f08a35ce6ea14adfc35dde7380f152b4c2c8498f7961c06c03b055af",
-      "record_hash": "3beadd6eb431c06e2fe20100dee11437b1f6ddb4e50925900130da8a977fdc85"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "record_hash": "d04d7c490f42496842a2c4e5e0f125602b1f68008a5031533e2c28bb286c6e99",
+      "signature": "e0c18404cbfbb9312de081db4c538c02ef653e62f7b4c3eb3f224f4fb3ca0dee85aa9b00bb01242a465763a08260a26263a9f954e02f5ca52715316058fde22e"
     },
     {
-      "event_id": "6dae4547-b0f9-4bb3-a627-6c92e93f81d0",
-      "timestamp": "2026-01-12T07:37:20Z",
-      "actor_id": "u-secops_admin-15",
-      "role": "secops_admin",
-      "assigned_ward": "ORTHO",
-      "room_id": "ORTHO-08",
-      "action": "view_alert",
-      "resource": "alert:ORTHO-08-3052",
-      "incident_id": null,
-      "prev_hash": "3beadd6eb431c06e2fe20100dee11437b1f6ddb4e50925900130da8a977fdc85",
-      "record_hash": "5be9154c9ada38f03aff04e05d6fab2b4f05594865e823d7cb15c821364ddf29"
-    },
-    {
-      "event_id": "05a3a9b0-8819-4416-b596-d92506ea9425",
+      "event_id": "f4385693-3f4f-4878-be00-22c2efeffc4f",
+      "seq": 2,
       "timestamp": "2026-01-12T07:44:33Z",
       "actor_id": "u-secops_admin-15",
       "role": "secops_admin",
@@ -68,11 +51,14 @@
       "action": "view_alert",
       "resource": "alert:ORTHO-02-6053",
       "incident_id": null,
-      "prev_hash": "5be9154c9ada38f03aff04e05d6fab2b4f05594865e823d7cb15c821364ddf29",
-      "record_hash": "2da0e11ebf58c331fe93cf513b22b5ed4c6065738ebda26a177df8e71a3ca5c0"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "d04d7c490f42496842a2c4e5e0f125602b1f68008a5031533e2c28bb286c6e99",
+      "record_hash": "13a0df8b5af72fc6f7d5d3a0f283ddf97593d507bb4e50e81f4b156e55eb933f",
+      "signature": "920a35ac8c80f20bde2804666e17172cae15c2233cf144107c097f4bcc9e9f5842509dbcc75e5996ebefee3a76a225dfab78e72123321a40be578737f2e89115"
     },
     {
-      "event_id": "24b6b671-ae5f-4cbb-9cbd-fe6dc6e243b0",
+      "event_id": "5ffeeea4-da80-4def-b3d1-07a2d99f72dd",
+      "seq": 3,
       "timestamp": "2026-01-12T07:53:42Z",
       "actor_id": "u-virtual_sitter-03",
       "role": "virtual_sitter",
@@ -81,11 +67,14 @@
       "action": "view_alert",
       "resource": "alert:ORTHO-06-9935",
       "incident_id": null,
-      "prev_hash": "2da0e11ebf58c331fe93cf513b22b5ed4c6065738ebda26a177df8e71a3ca5c0",
-      "record_hash": "221646fbe9b83a4105b329c74b05455ca343fbc8aabe1680d327af2134f4708c"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "13a0df8b5af72fc6f7d5d3a0f283ddf97593d507bb4e50e81f4b156e55eb933f",
+      "record_hash": "bdc307611a4b6e0fcf8fe9e0fd4d4b85236c623c3eb13db23fde7e856b5ef823",
+      "signature": "078424d918c5b73950e153d518e175f1d712ebcf07a678651c72d958d1c7bc79568dc86bb7df9996542289760c3530ee2d5f2c6a5bf1d8b1933ddec8dcebdbbc"
     },
     {
-      "event_id": "275bbf80-9e93-4932-96f8-e8484c53f466",
+      "event_id": "d60373dc-fe45-4634-a815-a9156a8877cc",
+      "seq": 4,
       "timestamp": "2026-01-12T08:48:51Z",
       "actor_id": "u-virtual_sitter-03",
       "role": "virtual_sitter",
@@ -94,11 +83,14 @@
       "action": "view_pose",
       "resource": "pose:ORTHO-06",
       "incident_id": null,
-      "prev_hash": "221646fbe9b83a4105b329c74b05455ca343fbc8aabe1680d327af2134f4708c",
-      "record_hash": "74024f675060694a54222c995799f53983397d76bc32ed39e409122771ef0dae"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "bdc307611a4b6e0fcf8fe9e0fd4d4b85236c623c3eb13db23fde7e856b5ef823",
+      "record_hash": "c7ca64ed9b51168450d47f1611dd5ae28242777696c94f96c15f8198dffed344",
+      "signature": "8c7d7bc4a4897671918710a2de0e1801100d85a237fde0cb5a58329293781001c7fffb4a324e6866e5caa0884471e8d2f9f39425adba6f7c0bab2e1a64fd23f9"
     },
     {
-      "event_id": "802ccf7d-bb62-4d1c-8db7-9902a67ce511",
+      "event_id": "68c03c12-7bea-4a85-8d09-e875c30802d0",
+      "seq": 5,
       "timestamp": "2026-01-12T09:08:11Z",
       "actor_id": "u-nurse-11",
       "role": "nurse",
@@ -107,11 +99,14 @@
       "action": "view_pose",
       "resource": "pose:ORTHO-06",
       "incident_id": null,
-      "prev_hash": "74024f675060694a54222c995799f53983397d76bc32ed39e409122771ef0dae",
-      "record_hash": "631a264a81bf9ee026d8ef9617c67371face6c4ee2d9ec31195992cd42f7fa81"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "c7ca64ed9b51168450d47f1611dd5ae28242777696c94f96c15f8198dffed344",
+      "record_hash": "419cdc50141b869b78dc98aa5487bb9eeee6ffa4bbd2787f34c31d46706a18e7",
+      "signature": "60ad4321dbe2998a96b10d54841047d366bc5a6056f52846d34930342639f251e42ed85836a2b1e8c269bb512bb1845180a12eab170578a3f25496bd0865811f"
     },
     {
-      "event_id": "41e5a5de-c037-40ba-ad04-c6666d8ed9a5",
+      "event_id": "94054dee-7608-4a63-a7b2-bdda42ee9aa1",
+      "seq": 6,
       "timestamp": "2026-01-12T09:12:43Z",
       "actor_id": "u-secops_admin-05",
       "role": "secops_admin",
@@ -120,11 +115,14 @@
       "action": "view_pose",
       "resource": "pose:ICU-07",
       "incident_id": null,
-      "prev_hash": "631a264a81bf9ee026d8ef9617c67371face6c4ee2d9ec31195992cd42f7fa81",
-      "record_hash": "31fdd1af36f84ffabff1443de062164d6d3d90fa70103e78b3f4a7428245e4b8"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "419cdc50141b869b78dc98aa5487bb9eeee6ffa4bbd2787f34c31d46706a18e7",
+      "record_hash": "24291d0705e46b2034a8a8a3d68d5d88cd9dddf9844e06dfae28ca5d53f4fa63",
+      "signature": "039ea166e0f63ee2ec4a9a4dbed8ae2869e41bdd5443f3fe2e5af011deeef7962eeda214c88dce4cb6c41a7e6bad2d274ace0d76a912726e68846b8d347d9b5e"
     },
     {
-      "event_id": "9ba8d551-0581-4e7a-bc8a-0ac739c88ec0",
+      "event_id": "7691cb91-8964-463c-b541-ab61e6eca3da",
+      "seq": 7,
       "timestamp": "2026-01-12T09:17:13Z",
       "actor_id": "u-physician-12",
       "role": "physician",
@@ -133,11 +131,14 @@
       "action": "view_alert",
       "resource": "alert:NEURO-01-2469",
       "incident_id": null,
-      "prev_hash": "31fdd1af36f84ffabff1443de062164d6d3d90fa70103e78b3f4a7428245e4b8",
-      "record_hash": "4dd6b834779df95730ee9b9b097abbda97937de996a9d113d7cf4ade70ee17cf"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "24291d0705e46b2034a8a8a3d68d5d88cd9dddf9844e06dfae28ca5d53f4fa63",
+      "record_hash": "c72e5a0fefa4ed4e6016aafc2b722265af56479a067c2b93a76825a01eebde53",
+      "signature": "f5d2a00a2e89ffe7f593d8682aa93abcfb77c0c0a09e655aed0bb1f4c23ef4b93ae71f6af6b5360b2180b8ca14772c86714ebf2b8222199db54e8a0677c1ef18"
     },
     {
-      "event_id": "87c56f61-50fa-4c1b-be61-0134180c5db5",
+      "event_id": "b6cf3de4-6025-466d-842a-14b631a3cf78",
+      "seq": 8,
       "timestamp": "2026-01-12T09:29:49Z",
       "actor_id": "u-secops_admin-10",
       "role": "secops_admin",
@@ -146,11 +147,14 @@
       "action": "view_pose",
       "resource": "pose:CARD-09",
       "incident_id": null,
-      "prev_hash": "4dd6b834779df95730ee9b9b097abbda97937de996a9d113d7cf4ade70ee17cf",
-      "record_hash": "3c0aca64a6e84360e19be4dbf3d7f5b769ada0bd190a10804d31732762ecaae7"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "c72e5a0fefa4ed4e6016aafc2b722265af56479a067c2b93a76825a01eebde53",
+      "record_hash": "3e904a7e420d4651c8b37ba4c427a7cf9dcfa3cc6e476d262915d0d71c84c52e",
+      "signature": "f5b362ef913ce8a9f9bdf792c4791a8256d6467a92000f5e4ce342f9e9e60b9ba9904673d5b60c89f21af155f580a424542b42e5b7fe6ef925822b868ee78979"
     },
     {
-      "event_id": "730b07bb-9241-47ed-8274-846b81060d35",
+      "event_id": "077041bb-30d2-4c9f-94d6-86ce79e1fd94",
+      "seq": 9,
       "timestamp": "2026-01-12T09:40:14Z",
       "actor_id": "u-charge_nurse-14",
       "role": "charge_nurse",
@@ -159,11 +163,30 @@
       "action": "view_alert",
       "resource": "alert:ORTHO-08-5205",
       "incident_id": null,
-      "prev_hash": "3c0aca64a6e84360e19be4dbf3d7f5b769ada0bd190a10804d31732762ecaae7",
-      "record_hash": "c589729767437b24efe27fc4c88709d5ab94ad341521a3d1348bccdff0a5af90"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "3e904a7e420d4651c8b37ba4c427a7cf9dcfa3cc6e476d262915d0d71c84c52e",
+      "record_hash": "007d4c5c8f343346bb2cf920797340d4455d8e34f2a34575837ca271b13dd541",
+      "signature": "8cb5e896d80b615b53376136310f74332e4c0bfed858db288ad68cfe63d3c45ab7f4bac9c841e3bbd075f3e63b39f6b66e5d93386d76da4af16677b9b1f697c9"
     },
     {
-      "event_id": "5705603e-e833-4ba1-8280-4ce0e45a7685",
+      "event_id": "7b60049c-08c0-4133-a7dd-092492abf1fb",
+      "seq": 10,
+      "timestamp": "2026-01-12T09:40:14Z",
+      "actor_id": "sys-auditd-01",
+      "role": "secops_admin",
+      "assigned_ward": "SYS",
+      "room_id": "SYS-00",
+      "action": "heartbeat",
+      "resource": "audit-chain",
+      "incident_id": null,
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "007d4c5c8f343346bb2cf920797340d4455d8e34f2a34575837ca271b13dd541",
+      "record_hash": "4047757c5e412932ae0532bd7d7629f7342ba4a0a2bd65c58a4fa4482d0d0957",
+      "signature": "a969b52b65bf34602c40b8be47ea06cc1d56d1c7f56ff6f749eb4925a63c62375c9b5c1f7d85c10957e44fac86447ac60dfb8745ca9f6f33275569f0e90ebfcc"
+    },
+    {
+      "event_id": "20122283-2dc0-4d35-8033-ada7d23c5646",
+      "seq": 11,
       "timestamp": "2026-01-12T09:40:44Z",
       "actor_id": "u-nurse-11",
       "role": "nurse",
@@ -172,11 +195,14 @@
       "action": "view_alert",
       "resource": "alert:ORTHO-04-3133",
       "incident_id": null,
-      "prev_hash": "c589729767437b24efe27fc4c88709d5ab94ad341521a3d1348bccdff0a5af90",
-      "record_hash": "09c99b8c23a012470a231218b4c95785f83999897aeacc0701b64c9a31f3f05c"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "4047757c5e412932ae0532bd7d7629f7342ba4a0a2bd65c58a4fa4482d0d0957",
+      "record_hash": "54f5b0dfd9f0b140cca0dc59634dcef8da868fbc9df0a65e5bccd8b9673d5a6d",
+      "signature": "874686e0fec4360c9b14cef31d20c6fd5b92e69d0517baf368dffdf689c258857e29c60260a7c77e8ce5e501c545eca28621ea81f5094affa1baeb18da396a7b"
     },
     {
-      "event_id": "0d02f9e7-9bae-401e-b86e-f954a727a3ba",
+      "event_id": "220746cc-96c0-4042-8168-ef241a5632e0",
+      "seq": 12,
       "timestamp": "2026-01-12T09:42:03Z",
       "actor_id": "u-virtual_sitter-03",
       "role": "virtual_sitter",
@@ -185,11 +211,14 @@
       "action": "view_alert",
       "resource": "alert:ORTHO-01-7038",
       "incident_id": null,
-      "prev_hash": "09c99b8c23a012470a231218b4c95785f83999897aeacc0701b64c9a31f3f05c",
-      "record_hash": "3d7260a0f2eae723c942366ba370036d7cf194867131edaa44e424e4304988b4"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "54f5b0dfd9f0b140cca0dc59634dcef8da868fbc9df0a65e5bccd8b9673d5a6d",
+      "record_hash": "59851a9b7498ead1719a1f96b0fb8c802e61ffe4ee64b2a16d2425482acd6d49",
+      "signature": "61a095138408b3afefe9361ac940275dd01db70164dd218890b9498ed3a20d76dcee8fd919cf0fc710bac80c186e377c8ff0722a5f954f5f8d552807ff262efb"
     },
     {
-      "event_id": "6d5c2871-fe18-4d04-b35a-8de7864d687e",
+      "event_id": "e753ebbe-e29b-48ce-94a6-95604ea98bad",
+      "seq": 13,
       "timestamp": "2026-01-12T09:49:22Z",
       "actor_id": "u-nurse-06",
       "role": "nurse",
@@ -198,11 +227,14 @@
       "action": "view_pose",
       "resource": "pose:CARD-08",
       "incident_id": null,
-      "prev_hash": "3d7260a0f2eae723c942366ba370036d7cf194867131edaa44e424e4304988b4",
-      "record_hash": "b8fa0844fd7a85e6739ad50a12f37838529e6ebf25a4da71f78b69a4dd4798bc"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "59851a9b7498ead1719a1f96b0fb8c802e61ffe4ee64b2a16d2425482acd6d49",
+      "record_hash": "f5e706100333b2f6ca52ace9aa63b7d39aafa309fc5d82c02816f56549661c18",
+      "signature": "d9a46fc5cdc446ab68bc0a26393bd54a432d451a8947493fcd94de6eb72d3e6f5c26e91ab3efae8a3669ee9b8a72e7000c6f524f07f316a9d6dd5f66487d04d7"
     },
     {
-      "event_id": "bd94509c-8290-439b-aa00-2f3b3c449863",
+      "event_id": "b9848002-8579-4dc3-9238-c6a17f370bf3",
+      "seq": 14,
       "timestamp": "2026-01-12T09:50:40Z",
       "actor_id": "u-charge_nurse-14",
       "role": "charge_nurse",
@@ -211,11 +243,14 @@
       "action": "view_alert",
       "resource": "alert:ORTHO-10-6695",
       "incident_id": null,
-      "prev_hash": "b8fa0844fd7a85e6739ad50a12f37838529e6ebf25a4da71f78b69a4dd4798bc",
-      "record_hash": "728f95113d2a02618b2339c0b3dcb7dace572ff1be760df005bbfd7046884b35"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "f5e706100333b2f6ca52ace9aa63b7d39aafa309fc5d82c02816f56549661c18",
+      "record_hash": "e6ef5605abbd8668d005130a5894068348cda75df07bb373f51d2950dca937af",
+      "signature": "f0f52e0afd212f0f6bb0827476b8e7bed8280a8d8ffcdd177ebdfed3b73beae57c7e2410b579390933a8e13be03fa4a2e153175fa90d81b5e4df1c83eefc0d62"
     },
     {
-      "event_id": "ea068ba0-5e75-4d5b-99b3-426d0341ea23",
+      "event_id": "b495548a-36dc-479c-8e2e-c3c6d5a341b7",
+      "seq": 15,
       "timestamp": "2026-01-12T10:15:57Z",
       "actor_id": "u-charge_nurse-04",
       "role": "charge_nurse",
@@ -224,11 +259,14 @@
       "action": "view_pose",
       "resource": "pose:NEURO-05",
       "incident_id": null,
-      "prev_hash": "728f95113d2a02618b2339c0b3dcb7dace572ff1be760df005bbfd7046884b35",
-      "record_hash": "eecea4e68013e6a9f3401724a6dd6adb1e0382c7c5c758929ec78b7ed96fa72b"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "e6ef5605abbd8668d005130a5894068348cda75df07bb373f51d2950dca937af",
+      "record_hash": "6e6b4a87bae9a25679a44a185f3839299ad81857f2bd1b7b853f9ad9cb936c70",
+      "signature": "9a091ed20037ceb6f769bedfe05be95294ea4feebd286bc5a425dec35bbd0138941681a49e8ec161b91666de493fa02a1de622047f37a6971e0ff9260ba9e706"
     },
     {
-      "event_id": "d1262cc8-777e-4f8c-ae8e-b1b125fb16b4",
+      "event_id": "b0f94bb3-a627-4c92-a93f-81d0becf0c0d",
+      "seq": 16,
       "timestamp": "2026-01-12T10:42:39Z",
       "actor_id": "u-physician-07",
       "role": "physician",
@@ -237,11 +275,14 @@
       "action": "view_alert",
       "resource": "alert:ORTHO-11-6192",
       "incident_id": null,
-      "prev_hash": "eecea4e68013e6a9f3401724a6dd6adb1e0382c7c5c758929ec78b7ed96fa72b",
-      "record_hash": "ed9010a8944413888616871f28b6ee70b1607c98e827453c4f0bdc59d072bf8d"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "6e6b4a87bae9a25679a44a185f3839299ad81857f2bd1b7b853f9ad9cb936c70",
+      "record_hash": "278554371aefbc64535d007032cc3a7cf7772fd87930a2eb2400df4c9d7e7b8e",
+      "signature": "01b27d8f7d900b3b3ee0c3e78406cd8d3b6af7175a8e8371b72fa88b277d25d34a3140e2a544c1644ccbe343f04aa008c321f983e8c366a02beedc34196647a7"
     },
     {
-      "event_id": "ae6d4bca-2221-4d76-94cf-c3c15a3b0fe3",
+      "event_id": "88193416-f596-4925-86ea-94256dae4547",
+      "seq": 17,
       "timestamp": "2026-01-12T10:46:20Z",
       "actor_id": "u-charge_nurse-04",
       "role": "charge_nurse",
@@ -250,11 +291,14 @@
       "action": "view_alert",
       "resource": "alert:NEURO-01-3398",
       "incident_id": null,
-      "prev_hash": "ed9010a8944413888616871f28b6ee70b1607c98e827453c4f0bdc59d072bf8d",
-      "record_hash": "2137a3eac5808fd52dad584bfa01f23597b0ae1e12d2eb6bab76567e9a1e7dfe"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "278554371aefbc64535d007032cc3a7cf7772fd87930a2eb2400df4c9d7e7b8e",
+      "record_hash": "971c9d3fc1b2217e2205da1aaf62f22ca36cc4dd5be9f272a09bce35c969d46e",
+      "signature": "4ac09b2092f0bfeb4ed2dc3a7ce41b18cf40e895d28d0dfd5ac6d9f813122a0c11beb397800d97b7811de97a167565b8bb38602584087a0639a6dfa9afaf0510"
     },
     {
-      "event_id": "aaccb15c-3a02-4d23-b888-d0205843990b",
+      "event_id": "ae5fdcbb-dcbd-4e6d-86e2-43b005a3a9b0",
+      "seq": 18,
       "timestamp": "2026-01-12T10:53:28Z",
       "actor_id": "u-secops_admin-05",
       "role": "secops_admin",
@@ -263,11 +307,14 @@
       "action": "view_alert",
       "resource": "alert:ICU-01-4911",
       "incident_id": null,
-      "prev_hash": "2137a3eac5808fd52dad584bfa01f23597b0ae1e12d2eb6bab76567e9a1e7dfe",
-      "record_hash": "13b73219fb3e5d27027781e83e9f3eb1d75c6dc0351795df693428fb9b4ec0f7"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "971c9d3fc1b2217e2205da1aaf62f22ca36cc4dd5be9f272a09bce35c969d46e",
+      "record_hash": "b3b2ca39b43b6983e89e96ec744fdcde4c85043dc1a94b0d60089c5252d5fec2",
+      "signature": "89b58679dd040b7d794120dbfb24d019464ff3aa2dd0bff6a6b2a270c1cdac3bbfc0f1f5d4b821f9be7e812f919864e06ebb5f6db810dfe66bc6cb5f0a729dd3"
     },
     {
-      "event_id": "41d7b79c-17c5-4a8e-9738-bfb94893e8f3",
+      "event_id": "9e931932-d6f8-4848-8c53-f46624b6b671",
+      "seq": 19,
       "timestamp": "2026-01-12T11:06:22Z",
       "actor_id": "u-secops_admin-15",
       "role": "secops_admin",
@@ -276,11 +323,30 @@
       "action": "view_alert",
       "resource": "alert:ORTHO-03-8031",
       "incident_id": null,
-      "prev_hash": "13b73219fb3e5d27027781e83e9f3eb1d75c6dc0351795df693428fb9b4ec0f7",
-      "record_hash": "c355a7fc3570e6a88a5e7c4decfcf7c7b3fdf5a91dc2ee097db5c33c8332fd82"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "b3b2ca39b43b6983e89e96ec744fdcde4c85043dc1a94b0d60089c5252d5fec2",
+      "record_hash": "4516ab53bc2b40bc1a0f9cc98530edfe2fda711362f7c4740dacdaeac7ee6c89",
+      "signature": "0aac65b2ca37ba3afbbfce887550315f5407dc44d1f82ddf67ab53e42a7389b8ff8ebcdec12bbe67df848bac8b084a28883c4cfa5e8e0e8ef034f0bc31d851a9"
     },
     {
-      "event_id": "b9e861c8-2017-4dbe-a22e-ece1b67d743d",
+      "event_id": "bb62bd1c-0db7-4902-a67c-e511275bbf80",
+      "seq": 20,
+      "timestamp": "2026-01-12T11:06:22Z",
+      "actor_id": "sys-auditd-01",
+      "role": "secops_admin",
+      "assigned_ward": "SYS",
+      "room_id": "SYS-00",
+      "action": "heartbeat",
+      "resource": "audit-chain",
+      "incident_id": null,
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "4516ab53bc2b40bc1a0f9cc98530edfe2fda711362f7c4740dacdaeac7ee6c89",
+      "record_hash": "9538189271796cb6aa09715ada1685c2f2efba6d22bf57d246df349ddd56dd3a",
+      "signature": "5bf02a624bb1b42888296202c3485b5c9622639fd5ecf932e581c8513553ae9523709b2e25e91714563e199d531f503953489df175f3e3d8f97eece2710b7dc1"
+    },
+    {
+      "event_id": "c03750ba-ed04-4666-ad8e-d9a5802ccf7d",
+      "seq": 21,
       "timestamp": "2026-01-12T11:15:37Z",
       "actor_id": "u-nurse-06",
       "role": "nurse",
@@ -289,11 +355,14 @@
       "action": "view_pose",
       "resource": "pose:CARD-08",
       "incident_id": null,
-      "prev_hash": "c355a7fc3570e6a88a5e7c4decfcf7c7b3fdf5a91dc2ee097db5c33c8332fd82",
-      "record_hash": "0c3c7606d657718a47b4fd0e21249a551c27383d8ef1ab2fd6b5e606da3467fb"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "9538189271796cb6aa09715ada1685c2f2efba6d22bf57d246df349ddd56dd3a",
+      "record_hash": "910c8e44388af827c5f9d3f33a5ae74ebe5ead2aff83b7d8ab838c3f2408e986",
+      "signature": "cc3af7d903092927f4098d897c290357ef2b2873a9cdbda4b308579f6082311647a016a0d494565d82563ed23c824c111a81b6885209cff31689e3d3c6a124d4"
     },
     {
-      "event_id": "0e740c73-1abf-46b7-98b5-e5702dad0065",
+      "event_id": "0581ee7a-7c8a-4ac7-b9c8-8ec041e5a5de",
+      "seq": 22,
       "timestamp": "2026-01-12T11:17:10Z",
       "actor_id": "u-charge_nurse-09",
       "role": "charge_nurse",
@@ -302,11 +371,14 @@
       "action": "view_alert",
       "resource": "alert:ICU-04-2200",
       "incident_id": null,
-      "prev_hash": "0c3c7606d657718a47b4fd0e21249a551c27383d8ef1ab2fd6b5e606da3467fb",
-      "record_hash": "9fb65e826ed4aca5dbad0a960758392e167c703c80e34fc1e6fbc5e791705d24"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "910c8e44388af827c5f9d3f33a5ae74ebe5ead2aff83b7d8ab838c3f2408e986",
+      "record_hash": "31a1f856358f11eb6cde2894cbb8a504c24515c310092fb83d5b0669ac12e4ed",
+      "signature": "d30f84596e09034361d34affad4079770ea4a53a9a2ac2e97a6061c6ad1bf2dd0f6b40300eb98d8c232e4954911307c41db43c4147a1e0e3e8eaaeeba0ab60b6"
     },
     {
-      "event_id": "9c2ca931-2446-439d-a446-5f148bf8cbc2",
+      "event_id": "50faac1b-3e61-4134-980c-5db59ba8d551",
+      "seq": 23,
       "timestamp": "2026-01-12T11:53:45Z",
       "actor_id": "u-secops_admin-15",
       "role": "secops_admin",
@@ -315,11 +387,14 @@
       "action": "view_alert",
       "resource": "alert:ORTHO-10-8698",
       "incident_id": null,
-      "prev_hash": "9fb65e826ed4aca5dbad0a960758392e167c703c80e34fc1e6fbc5e791705d24",
-      "record_hash": "6b0bb22555d9c93c9a6b905c1834e4a6c61cac16ce40ecf23b798095e30b4a86"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "31a1f856358f11eb6cde2894cbb8a504c24515c310092fb83d5b0669ac12e4ed",
+      "record_hash": "68d0e952638ca3f991fc333224c80627cad71f355d36a2f2cdbfadad2f565bcf",
+      "signature": "52286e3308c63e8420f0ff5a0ebe12bb8b58483c30b08794b6adcee6cc37e1ebd2bb91635bf234cd3998a67da5818b692ccfda52309bf22141e21f8b408ddf55"
     },
     {
-      "event_id": "c6685080-06ab-4f24-82f5-546fbc3f67cc",
+      "event_id": "9241b7ed-0274-446b-8106-0d3587c56f61",
+      "seq": 24,
       "timestamp": "2026-01-12T11:56:18Z",
       "actor_id": "u-charge_nurse-09",
       "role": "charge_nurse",
@@ -328,24 +403,14 @@
       "action": "view_pose",
       "resource": "pose:ICU-06",
       "incident_id": null,
-      "prev_hash": "6b0bb22555d9c93c9a6b905c1834e4a6c61cac16ce40ecf23b798095e30b4a86",
-      "record_hash": "b70bb4f5e900fdcfc49ef151ab518bc080e0db855068a5eb8a63f00c99ada056"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "68d0e952638ca3f991fc333224c80627cad71f355d36a2f2cdbfadad2f565bcf",
+      "record_hash": "bf58a368e9799a5255782cb921c997f624b52fd951082c5231594ac5c5666334",
+      "signature": "3d2d64ac2f87c91942288f52501e32f690551da3ac19e5b3fb40bd3b13068d2c47b268c8b7df09ed5048925397bde76f66168c95feceb3b1da9b1ae0d4d01b20"
     },
     {
-      "event_id": "61901e60-5b36-46af-a057-776c76427709",
-      "timestamp": "2026-01-12T12:01:44Z",
-      "actor_id": "u-secops_admin-05",
-      "role": "secops_admin",
-      "assigned_ward": "ICU",
-      "room_id": "ICU-06",
-      "action": "view_alert",
-      "resource": "alert:ICU-06-5051",
-      "incident_id": null,
-      "prev_hash": "b70bb4f5e900fdcfc49ef151ab518bc080e0db855068a5eb8a63f00c99ada056",
-      "record_hash": "f837a0e5326236bbe35dccd73a4de331311ed3aebf2f8e6579f6b26dbab74d61"
-    },
-    {
-      "event_id": "7fcfcdac-9230-415a-9091-714293fbe97f",
+      "event_id": "e8334ba1-c280-4ce0-a45a-7685730b07bb",
+      "seq": 25,
       "timestamp": "2026-01-12T12:05:59Z",
       "actor_id": "u-secops_admin-10",
       "role": "secops_admin",
@@ -354,11 +419,14 @@
       "action": "view_alert",
       "resource": "alert:CARD-07-9042",
       "incident_id": null,
-      "prev_hash": "f837a0e5326236bbe35dccd73a4de331311ed3aebf2f8e6579f6b26dbab74d61",
-      "record_hash": "fa11b387e55ad65ab5ad49752f19cffa828dd767bf2a38d11f69118dfc636d36"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "bf58a368e9799a5255782cb921c997f624b52fd951082c5231594ac5c5666334",
+      "record_hash": "09dc7b4727c7919ff823b6264598a6e3989003a2234cbacccf64c88510d81630",
+      "signature": "717ae0e55c2576dfa5d4419d046a22e81746a8abf67a5f97c77b02d0d6fd3dd37f4b451289030ce5178c42373b42ea715e576fd745e4ef45899579a4c3d93d7b"
     },
     {
-      "event_id": "69f35da3-8364-4709-9268-004fce0c1528",
+      "event_id": "9bae401e-386e-4954-a727-a3ba5705603e",
+      "seq": 26,
       "timestamp": "2026-01-12T12:16:08Z",
       "actor_id": "u-nurse-01",
       "role": "nurse",
@@ -367,11 +435,14 @@
       "action": "view_pose",
       "resource": "pose:ICU-09",
       "incident_id": null,
-      "prev_hash": "fa11b387e55ad65ab5ad49752f19cffa828dd767bf2a38d11f69118dfc636d36",
-      "record_hash": "bd576ca62e14ff715d396149e844eb6414e7581d046b8556c872a8678ce22db8"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "09dc7b4727c7919ff823b6264598a6e3989003a2234cbacccf64c88510d81630",
+      "record_hash": "a82d1dbd4bb864e565bc530591a5132ef1a784e57e1d43a026fa530021889749",
+      "signature": "a4c2c61d11ec13180c9367375b5b1290a632dee2c457bbc9d69f82b1c394c66daa14f61bdf5decfc836539ae91d7442d196b73fc5ad8762f3c7cf384e3efde69"
     },
     {
-      "event_id": "71c7bd69-dbef-4191-aed9-797d11410335",
+      "event_id": "fe183d04-b35a-4de7-864d-687e0d02f9e7",
+      "seq": 27,
       "timestamp": "2026-01-12T12:17:35Z",
       "actor_id": "u-secops_admin-05",
       "role": "secops_admin",
@@ -380,11 +451,14 @@
       "action": "view_alert",
       "resource": "alert:ICU-11-4777",
       "incident_id": null,
-      "prev_hash": "bd576ca62e14ff715d396149e844eb6414e7581d046b8556c872a8678ce22db8",
-      "record_hash": "c533a20a8e28ecc959deb6cf4dc1a1e407e445c9f3df52b44386f1907c7426ac"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "a82d1dbd4bb864e565bc530591a5132ef1a784e57e1d43a026fa530021889749",
+      "record_hash": "51cce617e191bbfd4e3b2bb1d6a8ba4aa6d3472c66b515cade7b844afbd0ade8",
+      "signature": "65e2778ef2e8a98ad91ce811c3839703a99dbdd09d16627d5e7b73232ef7042d80121953b829d8751a2575c2b9c539e9ac01d0ca857be71ffcc5668c4c80fee6"
     },
     {
-      "event_id": "5697ebd5-47cd-43ed-b3d0-5e5986fab07e",
+      "event_id": "8290f39b-ea00-4f3b-bc44-98636d5c2871",
+      "seq": 28,
       "timestamp": "2026-01-12T12:22:34Z",
       "actor_id": "u-virtual_sitter-03",
       "role": "virtual_sitter",
@@ -393,11 +467,14 @@
       "action": "view_alert",
       "resource": "alert:ORTHO-04-2839",
       "incident_id": null,
-      "prev_hash": "c533a20a8e28ecc959deb6cf4dc1a1e407e445c9f3df52b44386f1907c7426ac",
-      "record_hash": "6ebfd2ffa65731ff1728db98b6963718e58dc51bb2234a7db19bdd50a0050a11"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "51cce617e191bbfd4e3b2bb1d6a8ba4aa6d3472c66b515cade7b844afbd0ade8",
+      "record_hash": "ddb3abc17b7aa388df586285325ce4d2ffa694b8cbaececd4c79a29d2a8c8b69",
+      "signature": "9b234d7e0704d2f3c69bec0c22a21bfde2c6c496d02cc6af13a59696ee17c65d3c2c04d5f0c3bd33d01e89c0602e98fdc2bee4e88be85d43b83ca47fc6789e70"
     },
     {
-      "event_id": "e9a39ccf-1fe4-4d6b-ac1c-c901612af49e",
+      "event_id": "5e75bd5b-19b3-426d-8341-ea23bd94509c",
+      "seq": 29,
       "timestamp": "2026-01-12T12:28:41Z",
       "actor_id": "u-virtual_sitter-08",
       "role": "virtual_sitter",
@@ -406,11 +483,30 @@
       "action": "view_alert",
       "resource": "alert:NEURO-01-9719",
       "incident_id": null,
-      "prev_hash": "6ebfd2ffa65731ff1728db98b6963718e58dc51bb2234a7db19bdd50a0050a11",
-      "record_hash": "1fd6530727416ecbbe7f98164313f97142e9a77c4ddbeea62520e80e3c948b86"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "ddb3abc17b7aa388df586285325ce4d2ffa694b8cbaececd4c79a29d2a8c8b69",
+      "record_hash": "57d87fe2439a1a2c46c85bd58274af03d3bcae25fdb0eee5b3cb6a179c854227",
+      "signature": "d24634e831d1685847e6afc2ccaac8f8d25a2fad003b3bb4ff22d79d74bf4fce2e18b709bcc94309635272bc989e383a18dc363ca65e11017b6c33b40fa7525f"
     },
     {
-      "event_id": "6013e022-53cd-4ee8-af02-ecd434a71692",
+      "event_id": "777eff8c-ee8e-41b1-a5fb-16b4ea068ba0",
+      "seq": 30,
+      "timestamp": "2026-01-12T12:28:41Z",
+      "actor_id": "sys-auditd-01",
+      "role": "secops_admin",
+      "assigned_ward": "SYS",
+      "room_id": "SYS-00",
+      "action": "heartbeat",
+      "resource": "audit-chain",
+      "incident_id": null,
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "57d87fe2439a1a2c46c85bd58274af03d3bcae25fdb0eee5b3cb6a179c854227",
+      "record_hash": "1cc82c99a82de7e5c97c0493e5ca18cdb60ef8d8345c071f0a1cc40aba0f31c8",
+      "signature": "f4d418615c1d1d6dd6cb38fdf0b9a3ec0ef59cd617b88aab37afec7dd230d59e75796f76213f4634bc831c0e34226113d5f5f4efe4bcb8aca621e1955f2ea0af"
+    },
+    {
+      "event_id": "22210d76-d4cf-43c1-9a3b-0fe3d1262cc8",
+      "seq": 31,
       "timestamp": "2026-01-12T12:34:38Z",
       "actor_id": "u-forged-00",
       "role": "nurse",
@@ -419,11 +515,14 @@
       "action": "view_pose",
       "resource": "pose:ORTHO-04",
       "incident_id": null,
-      "prev_hash": "1fd6530727416ecbbe7f98164313f97142e9a77c4ddbeea62520e80e3c948b86",
-      "record_hash": "3742760e7d241dea4c703ce415225c7acb5cf0104d3c80407db5d71f85b40632"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "1cc82c99a82de7e5c97c0493e5ca18cdb60ef8d8345c071f0a1cc40aba0f31c8",
+      "record_hash": "8ba09df66726f9d95311c74c8160b6d02658423f4ecff772b3aa6134d66195cf",
+      "signature": "02c2b72005b3213b72eb19cb1cd7e1e3b8f994a2610c4b958f2da6629348d70bf56a406198922929dc585835bcf035b3dbb21ed9a43f4840cab538be69685a93"
     },
     {
-      "event_id": "7a76c589-c407-42a9-93e5-cf6b9477f5ca",
+      "event_id": "3a028d23-b888-4020-9843-990bae6d4bca",
+      "seq": 32,
       "timestamp": "2026-01-12T13:14:42Z",
       "actor_id": "u-charge_nurse-14",
       "role": "charge_nurse",
@@ -432,11 +531,14 @@
       "action": "break_glass",
       "resource": "pose:CARD-09",
       "incident_id": null,
-      "prev_hash": "3742760e7d241dea4c703ce415225c7acb5cf0104d3c80407db5d71f85b40632",
-      "record_hash": "e2abc3ed01a42b94810b3a49f219155d581b63c0883a243c70861dfc10852fb9"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "8ba09df66726f9d95311c74c8160b6d02658423f4ecff772b3aa6134d66195cf",
+      "record_hash": "fd24058cdcc278c4c5ae2dfb785119816acf5e9093b5dd3289030c07e55f90f5",
+      "signature": "a472936426e65b7f47b28ee850eea52362f49fe24ea17158daf31a682832a40ddbda458d8fa24e21053a5b3f28c74c250ebeaf1c371d9e8259aaf9496c3a88dd"
     },
     {
-      "event_id": "d065af78-4cd6-43c0-aa0f-709eee823e27",
+      "event_id": "17c5da8e-9738-4fb9-8893-e8f3aaccb15c",
+      "seq": 33,
       "timestamp": "2026-01-12T13:22:56Z",
       "actor_id": "u-secops_admin-15",
       "role": "secops_admin",
@@ -445,11 +547,14 @@
       "action": "view_pose",
       "resource": "pose:ORTHO-04",
       "incident_id": null,
-      "prev_hash": "e2abc3ed01a42b94810b3a49f219155d581b63c0883a243c70861dfc10852fb9",
-      "record_hash": "951587ed54d6bedf0b7e702b8e149d06a0c45ec6e6cb6ad7540b926119d2fd52"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "fd24058cdcc278c4c5ae2dfb785119816acf5e9093b5dd3289030c07e55f90f5",
+      "record_hash": "ebec877f0ba222486f50486d9aa7a38c71c81fb320b491c105420002a4e2723d",
+      "signature": "486b468f7cd743a58436e0a87b6e9d88494a66424a6bc009dcf040f4438a45e7d64980e52129bc0979a6eb9c4712d6cb41fcdcd6da60dd6bc78843f56e3efacf"
     },
     {
-      "event_id": "fc753546-06b7-4884-88cb-7d40ed97318f",
+      "event_id": "20176dbe-222e-4ce1-b67d-743d41d7b79c",
+      "seq": 34,
       "timestamp": "2026-01-12T13:23:25Z",
       "actor_id": "u-nurse-01",
       "role": "nurse",
@@ -458,11 +563,14 @@
       "action": "view_pose",
       "resource": "pose:ICU-09",
       "incident_id": null,
-      "prev_hash": "951587ed54d6bedf0b7e702b8e149d06a0c45ec6e6cb6ad7540b926119d2fd52",
-      "record_hash": "e555e232446addf260608fb0a260e8984d2cf21c680f965401ee517762607395"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "ebec877f0ba222486f50486d9aa7a38c71c81fb320b491c105420002a4e2723d",
+      "record_hash": "fee87464b6c0b9355ebb12bdfafbc200962412197f28479e30994623a11fdfb5",
+      "signature": "98caa84f3a62f2c6f938390c08ba86364a0bf9190bc5ef8b1e592fdaebaae57c7a113999abd7538ef2f20a176bddbcbace85be296ba5055b1796e48046de4876"
     },
     {
-      "event_id": "69173972-63b8-4c3e-b29d-8fd2b68c8fce",
+      "event_id": "1abfe6b7-98b5-4570-adad-0065b9e861c8",
+      "seq": 35,
       "timestamp": "2026-01-12T13:37:48Z",
       "actor_id": "u-nurse-11",
       "role": "nurse",
@@ -471,11 +579,14 @@
       "action": "view_pose",
       "resource": "pose:ORTHO-07",
       "incident_id": null,
-      "prev_hash": "e555e232446addf260608fb0a260e8984d2cf21c680f965401ee517762607395",
-      "record_hash": "b0852e2dd8b510e72cda580fdeded82119b4983ff6811923b27c44f1ec4103ba"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "fee87464b6c0b9355ebb12bdfafbc200962412197f28479e30994623a11fdfb5",
+      "record_hash": "2cebbc1cca34cd8d9372a6ae22f78cffd95695ec7af33d1c3b8bbeebb02f0544",
+      "signature": "b2d21950b0048e3e5d863556b0c991cf4dbbff819ccc1706242bfb1e387344750f3656a12f281ac594cb1a154fa0b781c67727697c1460d44d97dd618775e6b5"
     },
     {
-      "event_id": "bfed6be0-e4fa-4f2a-906e-69a47b40d4cb",
+      "event_id": "2446b39d-a446-4f14-8bf8-cbc20e740c73",
+      "seq": 36,
       "timestamp": "2026-01-12T13:40:31Z",
       "actor_id": "u-charge_nurse-09",
       "role": "charge_nurse",
@@ -484,11 +595,14 @@
       "action": "break_glass",
       "resource": "pose:ICU-01",
       "incident_id": null,
-      "prev_hash": "b0852e2dd8b510e72cda580fdeded82119b4983ff6811923b27c44f1ec4103ba",
-      "record_hash": "1f43f8de15ba34177be846207811b01dba7d248bce642fcee0e271a74045cdd9"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "2cebbc1cca34cd8d9372a6ae22f78cffd95695ec7af33d1c3b8bbeebb02f0544",
+      "record_hash": "a20058b60d573d49235e9bbe18dc243f79edbf8e8405d549ae3e8ef91126460f",
+      "signature": "b201153de793f3176ae0935132b3906604603d10eddb81814b2bf00fd621dd40250827cba7097925cb088bc9a40e670a1f04ee80340c8dab6674ee863ba17738"
     },
     {
-      "event_id": "372a6a14-401b-49a2-9475-d76c0f99d8bc",
+      "event_id": "06ab1f24-82f5-446f-bc3f-67cc9c2ca931",
+      "seq": 37,
       "timestamp": "2026-01-12T13:45:56Z",
       "actor_id": "u-virtual_sitter-08",
       "role": "virtual_sitter",
@@ -497,24 +611,14 @@
       "action": "view_pose",
       "resource": "pose:NEURO-02",
       "incident_id": null,
-      "prev_hash": "1f43f8de15ba34177be846207811b01dba7d248bce642fcee0e271a74045cdd9",
-      "record_hash": "112ca9571c2c7b2dc4c8a8e07ff376360857cf3dae32b76108a9bb1966ec70a1"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "a20058b60d573d49235e9bbe18dc243f79edbf8e8405d549ae3e8ef91126460f",
+      "record_hash": "919e5139622ba29c321a9d166c72c26053952d53f5c9a03b2a1651f8c860bee7",
+      "signature": "8de6b0923fbf306005b7787025894b991528c735e7b0f7d4638abd47e8165c616d991078475076202614ae24ab0a04caade19d9b3c05cad923d55d278ba641c8"
     },
     {
-      "event_id": "5319ccf1-884a-4af8-a552-fbf900d37833",
-      "timestamp": "2026-01-12T13:49:34Z",
-      "actor_id": "u-charge_nurse-14",
-      "role": "charge_nurse",
-      "assigned_ward": "CARD",
-      "room_id": "CARD-08",
-      "action": "view_alert",
-      "resource": "alert:CARD-08-8554",
-      "incident_id": null,
-      "prev_hash": "112ca9571c2c7b2dc4c8a8e07ff376360857cf3dae32b76108a9bb1966ec70a1",
-      "record_hash": "5a99515c9d81422ca390103f4f5f24481e501cbbf0340dac6c8ac7a87c4cbeba"
-    },
-    {
-      "event_id": "f7dffe06-d713-4972-8cc6-0823fd834c40",
+      "event_id": "5b36d6af-e057-476c-b642-7709c6685080",
+      "seq": 38,
       "timestamp": "2026-01-12T14:03:27Z",
       "actor_id": "u-physician-07",
       "role": "physician",
@@ -523,11 +627,14 @@
       "action": "view_alert",
       "resource": "alert:ORTHO-08-3449",
       "incident_id": null,
-      "prev_hash": "5a99515c9d81422ca390103f4f5f24481e501cbbf0340dac6c8ac7a87c4cbeba",
-      "record_hash": "45334ea1f6f1272b470b2b001b6947805b3872b8dc095e8394c83609768e0990"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "919e5139622ba29c321a9d166c72c26053952d53f5c9a03b2a1651f8c860bee7",
+      "record_hash": "774b108a185fc6a9f4ec76abfbc34ba1c6144328903386922ce900749443d807",
+      "signature": "9afc951b9d7947c33c2e8b94428a95af1d892c6d464dab5e605d076a529c50f9fde5b4a5a044729e7fb612293e143e966ff910b453d5b32492fa8781e20d2581"
     },
     {
-      "event_id": "eef8b474-6e73-47f1-b52e-a75987ea2a10",
+      "event_id": "9230a15a-d091-4142-93fb-e97f61901e60",
+      "seq": 39,
       "timestamp": "2026-01-12T14:13:08Z",
       "actor_id": "u-charge_nurse-09",
       "role": "charge_nurse",
@@ -536,11 +643,30 @@
       "action": "view_alert",
       "resource": "alert:ICU-09-7105",
       "incident_id": null,
-      "prev_hash": "45334ea1f6f1272b470b2b001b6947805b3872b8dc095e8394c83609768e0990",
-      "record_hash": "cdeed0846b780613a799558e7c1df5f0c649caedb22d54b8599463df669803e1"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "774b108a185fc6a9f4ec76abfbc34ba1c6144328903386922ce900749443d807",
+      "record_hash": "1c73453eae3eaee7ed0b5a787f2b0e2e1d821ab93c5d8f3a5ca2fd4ff79b075b",
+      "signature": "8e8a9b8a8b2e0f59798d890708e39d980fe1a042793370f29172fa570a3f10bdbf0592a1a432c3723e5f42624977edc59047e17568bfd7d30c013883e29d6c8e"
     },
     {
-      "event_id": "342eedfe-02e3-4b4e-8b6a-e0ab8fbff9ba",
+      "event_id": "8364a709-9268-404f-8e0c-15287fcfcdac",
+      "seq": 40,
+      "timestamp": "2026-01-12T14:13:08Z",
+      "actor_id": "sys-auditd-01",
+      "role": "secops_admin",
+      "assigned_ward": "SYS",
+      "room_id": "SYS-00",
+      "action": "heartbeat",
+      "resource": "audit-chain",
+      "incident_id": null,
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "1c73453eae3eaee7ed0b5a787f2b0e2e1d821ab93c5d8f3a5ca2fd4ff79b075b",
+      "record_hash": "72417d00b41f9f874cf07e8cabfe6572bb7bc7caba4d243ec7be6fe9ad6a304f",
+      "signature": "1dfb14278dab583518dd898cb36b292199d24add31f23669e4bbe63963652c9bebc752214f77213cc6bd70a6714c96e90a5bef5b2edb5af87552412037a51634"
+    },
+    {
+      "event_id": "dbef2191-eed9-497d-9141-033569f35da3",
+      "seq": 41,
       "timestamp": "2026-01-12T14:31:38Z",
       "actor_id": "u-virtual_sitter-03",
       "role": "virtual_sitter",
@@ -549,11 +675,14 @@
       "action": "view_pose",
       "resource": "pose:ORTHO-12",
       "incident_id": null,
-      "prev_hash": "cdeed0846b780613a799558e7c1df5f0c649caedb22d54b8599463df669803e1",
-      "record_hash": "a0113bea13086fa8cbec671bb6a1a1ae0560bc0b531a377b21db15a2ac1051d6"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "72417d00b41f9f874cf07e8cabfe6572bb7bc7caba4d243ec7be6fe9ad6a304f",
+      "record_hash": "15ce1a2f0d59090894a2b33874691acea3fd6ee08a57d8045be297bf2787f152",
+      "signature": "925130c56e2149320af4b446d48c47e220942982db28a8f4efddff4919f3281397246ebe3451f066a3ed95c97065798ed1e21e5f2c8cb6b2f9ac35ff4f111e1d"
     },
     {
-      "event_id": "16cfd29b-e054-44e1-b96e-affaa1026560",
+      "event_id": "47cd73ed-f3d0-4e59-86fa-b07e71c7bd69",
+      "seq": 42,
       "timestamp": "2026-01-12T14:43:27Z",
       "actor_id": "u-nurse-01",
       "role": "nurse",
@@ -562,11 +691,14 @@
       "action": "view_alert",
       "resource": "alert:ICU-01-3322",
       "incident_id": null,
-      "prev_hash": "a0113bea13086fa8cbec671bb6a1a1ae0560bc0b531a377b21db15a2ac1051d6",
-      "record_hash": "da573d77c68cb4e24d325f1c57f34612735fc5be96f3e7d2ca02b172f0f2e94f"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "15ce1a2f0d59090894a2b33874691acea3fd6ee08a57d8045be297bf2787f152",
+      "record_hash": "a3e8c9ca937ad20e1c0f91fd75a4f1bbbf08d70a1b8468fe67a29ee5b2d1c4c7",
+      "signature": "83adec39d12f18796b6302fe031b6d2b18e352eefb7906f9afc95f1a1b236c9824ff217de58afb6822272dd3c9b40cbed9e28b2af1e14458cb8ecd687d2354e5"
     },
     {
-      "event_id": "20eb965a-a7f4-4514-9ce5-5211bfe7b406",
+      "event_id": "1fe4ed6b-ac1c-4901-a12a-f49e5697ebd5",
+      "seq": 43,
       "timestamp": "2026-01-12T14:44:36Z",
       "actor_id": "u-secops_admin-05",
       "role": "secops_admin",
@@ -575,11 +707,14 @@
       "action": "view_alert",
       "resource": "alert:ICU-11-5236",
       "incident_id": null,
-      "prev_hash": "da573d77c68cb4e24d325f1c57f34612735fc5be96f3e7d2ca02b172f0f2e94f",
-      "record_hash": "336532ed40daec5ce4f899ffca3021de549e5f0245764490b723b43412e788d8"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "a3e8c9ca937ad20e1c0f91fd75a4f1bbbf08d70a1b8468fe67a29ee5b2d1c4c7",
+      "record_hash": "c479b42dfd109616de53f19842f892b1fa09c9dfa814362863cf4a93cfe01ff8",
+      "signature": "9a073c26e1f487e8b9a667a01be2b111e81e89023891f1b289bad72bcd026fc08daa16d27b9818ffd83a2827cd5ade223e562ed74e1b8bcb664d3ab7e5b80057"
     },
     {
-      "event_id": "62fb60e7-8df8-4a8d-9121-54ccf4b5f9d5",
+      "event_id": "53cdfee8-af02-4cd4-b4a7-1692e9a39ccf",
+      "seq": 44,
       "timestamp": "2026-01-12T15:01:10Z",
       "actor_id": "u-charge_nurse-09",
       "role": "charge_nurse",
@@ -588,11 +723,14 @@
       "action": "view_alert",
       "resource": "alert:ORTHO-10-2890",
       "incident_id": null,
-      "prev_hash": "336532ed40daec5ce4f899ffca3021de549e5f0245764490b723b43412e788d8",
-      "record_hash": "607e74a2200d88f4e8490c887854ba7b431a877cfac23cb5e6fe09832799c903"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "c479b42dfd109616de53f19842f892b1fa09c9dfa814362863cf4a93cfe01ff8",
+      "record_hash": "14f8696af97e17fa0d81225e5ade9fd4d5322fea24a589c9f68c5e7c0b888fa3",
+      "signature": "e3a315e5818b75a2ff68440a33f736a14e5d9d1dbe7b8e6072a03f6d385cab5c6b66289f591976df1b39462da5d98099688840c329f56160f3dce731ad2540f8"
     },
     {
-      "event_id": "28bb15c2-503a-4972-b65e-e1e0a0c03b10",
+      "event_id": "c407e2a9-13e5-4f6b-9477-f5ca6013e022",
+      "seq": 45,
       "timestamp": "2026-01-12T15:04:18Z",
       "actor_id": "u-nurse-11",
       "role": "nurse",
@@ -601,11 +739,14 @@
       "action": "view_alert",
       "resource": "alert:ORTHO-09-5805",
       "incident_id": null,
-      "prev_hash": "607e74a2200d88f4e8490c887854ba7b431a877cfac23cb5e6fe09832799c903",
-      "record_hash": "249c8f521029d4651eb2c1af47cb06ea1698ce2ff244ea5040dedcc8e6c7f76d"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "14f8696af97e17fa0d81225e5ade9fd4d5322fea24a589c9f68c5e7c0b888fa3",
+      "record_hash": "9532188bba21c2e96c02a2207aa4d098923bb62ed1e144abd97ba1a7e7667b0c",
+      "signature": "052eba9781283e84720129854adb79ba521c8271c4a57f67eaddb2742d91a4cfa36df3ac07157c6265502554f71e3bc80771f5c77ac5b3c32151064e4d3727bc"
     },
     {
-      "event_id": "b2bf5b51-28f5-4ad5-8403-68acfddb8df4",
+      "event_id": "4cd613c0-6a0f-409e-ae82-3e277a76c589",
+      "seq": 46,
       "timestamp": "2026-01-12T15:06:11Z",
       "actor_id": "u-virtual_sitter-08",
       "role": "virtual_sitter",
@@ -614,11 +755,14 @@
       "action": "view_pose",
       "resource": "pose:NEURO-11",
       "incident_id": null,
-      "prev_hash": "249c8f521029d4651eb2c1af47cb06ea1698ce2ff244ea5040dedcc8e6c7f76d",
-      "record_hash": "fcdc7329f6d48150a84e432ba0c8c7fbaa0656617e79096df63c0946c7193706"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "9532188bba21c2e96c02a2207aa4d098923bb62ed1e144abd97ba1a7e7667b0c",
+      "record_hash": "951b634ac18e7ec9634f7f8e7813c670f29164b78e6e62a5c5890c6c8b4d5f73",
+      "signature": "4b9f6865e15dc426ecd1a3dd7b7ff9fb740e0c0f2f28d06db415f8db5eab4b01fd9c266a1a23a6ae119ee993dcb42fe8736522ab55ddaacd1d2a153629bfc05a"
     },
     {
-      "event_id": "3b3eb0b7-0e39-4923-8c9d-c3ec2f6aa770",
+      "event_id": "06b7e884-c8cb-4d40-ad97-318fd065af78",
+      "seq": 47,
       "timestamp": "2026-01-12T15:09:44Z",
       "actor_id": "u-physician-12",
       "role": "physician",
@@ -627,11 +771,14 @@
       "action": "view_alert",
       "resource": "alert:NEURO-09-8215",
       "incident_id": null,
-      "prev_hash": "fcdc7329f6d48150a84e432ba0c8c7fbaa0656617e79096df63c0946c7193706",
-      "record_hash": "e8b1b8eb8ccb8b4fc2c3e10356fb3457d2730d12c708fa9477c189ea1d49d0fb"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "951b634ac18e7ec9634f7f8e7813c670f29164b78e6e62a5c5890c6c8b4d5f73",
+      "record_hash": "adacd92b8a859d412cabfcbdf027da139a9b99cbadf6790462c57dff40128b14",
+      "signature": "b411f2f084088562f86e0f8b39d7c3f93257d3e32e504a4b7333dd1fd62c17e88ed1e10e31c5a892647688b94efd34cdebf5c91a36ddaad103b114c6bd6cdcfd"
     },
     {
-      "event_id": "e22d1ab9-fc3d-4e21-90c1-222d6ffd7de0",
+      "event_id": "63b8bc3e-729d-4fd2-b68c-8fcefc753546",
+      "seq": 48,
       "timestamp": "2026-01-12T15:23:10Z",
       "actor_id": "u-physician-07",
       "role": "physician",
@@ -640,24 +787,14 @@
       "action": "view_alert",
       "resource": "alert:ORTHO-02-1067",
       "incident_id": null,
-      "prev_hash": "e8b1b8eb8ccb8b4fc2c3e10356fb3457d2730d12c708fa9477c189ea1d49d0fb",
-      "record_hash": "4c57b8b4a8fa0be323a9ad20da9b0919ec3c4ffc4b524966a8a9289478453699"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "adacd92b8a859d412cabfcbdf027da139a9b99cbadf6790462c57dff40128b14",
+      "record_hash": "185c06fd0180c687b4b7490dd7d90e13bf4e15633e610ddadabe61cc9431602e",
+      "signature": "cff2c6f386f36524eb2c4897b843beaa4f54c23c893f78ce2122acba737b2853630a426c00b0ce000ca756d50b93bea24e7e92ce34d51a07b93df410dda95c84"
     },
     {
-      "event_id": "b574fd53-c512-409a-a8d1-5ffa2d9dac5a",
-      "timestamp": "2026-01-12T15:40:01Z",
-      "actor_id": "u-physician-12",
-      "role": "physician",
-      "assigned_ward": "NEURO",
-      "room_id": "NEURO-04",
-      "action": "break_glass",
-      "resource": "pose:NEURO-04",
-      "incident_id": null,
-      "prev_hash": "4c57b8b4a8fa0be323a9ad20da9b0919ec3c4ffc4b524966a8a9289478453699",
-      "record_hash": "9a096e2d71ef1d6b19255bdd09358f9b8df1cd86b5d84260b6cfc079ca40aacb"
-    },
-    {
-      "event_id": "cc11f70e-14a7-4d83-b357-6f0068cf86f5",
+      "event_id": "e4fa4f2a-906e-49a4-bb40-d4cb69173972",
+      "seq": 49,
       "timestamp": "2026-01-12T16:40:20Z",
       "actor_id": "u-physician-02",
       "role": "physician",
@@ -666,24 +803,30 @@
       "action": "view_alert",
       "resource": "alert:CARD-04-8071",
       "incident_id": null,
-      "prev_hash": "9a096e2d71ef1d6b19255bdd09358f9b8df1cd86b5d84260b6cfc079ca40aacb",
-      "record_hash": "61c4f3a80ee360badadb63269212f068a31a0ec1671e215caa25209d37d5a488"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "185c06fd0180c687b4b7490dd7d90e13bf4e15633e610ddadabe61cc9431602e",
+      "record_hash": "106d9c7db8954281b08581de4f09174f796ff1fb96cfad1a3cba8b9973bafed5",
+      "signature": "edbfc43a0f9fcfdb7a2b71b583f7d0c50fb2a39fc64a7ede221cae97db0f9848ef7917c2a808f329db7c562f4d7b2985376218bd709ad6f378d1bc333430ac1c"
     },
     {
-      "event_id": "27b012a3-8365-4eba-9a61-5d847ca60ddf",
-      "timestamp": "2026-01-12T16:46:12Z",
-      "actor_id": "u-secops_admin-10",
+      "event_id": "401b99a2-1475-476c-8f99-d8bcbfed6be0",
+      "seq": 50,
+      "timestamp": "2026-01-12T16:40:20Z",
+      "actor_id": "sys-auditd-01",
       "role": "secops_admin",
-      "assigned_ward": "CARD",
-      "room_id": "CARD-08",
-      "action": "view_alert",
-      "resource": "alert:CARD-08-7153",
+      "assigned_ward": "SYS",
+      "room_id": "SYS-00",
+      "action": "heartbeat",
+      "resource": "audit-chain",
       "incident_id": null,
-      "prev_hash": "61c4f3a80ee360badadb63269212f068a31a0ec1671e215caa25209d37d5a488",
-      "record_hash": "0625600f832d6b22c516ede108ea38c31e836ae8915559fdb7cfa27f70b99d3a"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "106d9c7db8954281b08581de4f09174f796ff1fb96cfad1a3cba8b9973bafed5",
+      "record_hash": "9ce71d52c5dcf5230b05aa2c6420311fbf838d7dcfb274ae11dd10c6f4fa5123",
+      "signature": "5b2486242c63c7122e54d6ead82735c758b546048f615ea5da232dde19a0a534af8fe88e9bf72b89dafbad4f1516f6244348f4a3cc5fe3198c967bd68722ff21"
     },
     {
-      "event_id": "9ef4ce8b-5942-4eb0-8dd5-1cba1c8073cf",
+      "event_id": "884a2af8-2552-4bf9-80d3-7833372a6a14",
+      "seq": 51,
       "timestamp": "2026-01-12T17:05:48Z",
       "actor_id": "u-virtual_sitter-08",
       "role": "virtual_sitter",
@@ -692,11 +835,14 @@
       "action": "view_pose",
       "resource": "pose:NEURO-07",
       "incident_id": null,
-      "prev_hash": "0625600f832d6b22c516ede108ea38c31e836ae8915559fdb7cfa27f70b99d3a",
-      "record_hash": "6b424b661544394533b24c9a0834161f2406584bf7ec9412f473295ac5a5955b"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "9ce71d52c5dcf5230b05aa2c6420311fbf838d7dcfb274ae11dd10c6f4fa5123",
+      "record_hash": "b35d3383b4a89a3fbf30a1178b5348b1c88f5391647398d3e8fd3fb52f4712e5",
+      "signature": "28bc3a9b1e64186c4c10e5fae352ea77bd9eb4dc644ea9e3c91596c82f6f893f50ffdbf274ae41bd33ecce559d3692793710f8d846ca067f74b8ca52f3fd1aa1"
     },
     {
-      "event_id": "855eecd8-d1fb-487b-84d1-6be90d43a82a",
+      "event_id": "d7131972-4cc6-4823-bd83-4c405319ccf1",
+      "seq": 52,
       "timestamp": "2026-01-12T17:39:14Z",
       "actor_id": "u-virtual_sitter-08",
       "role": "virtual_sitter",
@@ -705,11 +851,14 @@
       "action": "view_pose",
       "resource": "pose:NEURO-10",
       "incident_id": null,
-      "prev_hash": "6b424b661544394533b24c9a0834161f2406584bf7ec9412f473295ac5a5955b",
-      "record_hash": "c23ab545f9bd226381347690b8c82a820d83ef236494895031700117cf630103"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "b35d3383b4a89a3fbf30a1178b5348b1c88f5391647398d3e8fd3fb52f4712e5",
+      "record_hash": "d968340d3b2a6f8f7eebf63312106a48905084867182b43da92b86aea140ef7d",
+      "signature": "1fd4f238e025be54198adcdf259ecad3c1bede6ad38c1f8cd32b52e3f647861958bb3aa272ed24fb41fac982e1652cfcd39a4de1ed3f128bc39da721fd0f05fe"
     },
     {
-      "event_id": "2c9aaa4c-bffb-4c5c-8827-b0e3c7543c0b",
+      "event_id": "6e73b7f1-352e-4759-87ea-2a10f7dffe06",
+      "seq": 53,
       "timestamp": "2026-01-12T17:42:15Z",
       "actor_id": "u-physician-07",
       "role": "physician",
@@ -718,11 +867,14 @@
       "action": "view_alert",
       "resource": "alert:ORTHO-04-5708",
       "incident_id": null,
-      "prev_hash": "c23ab545f9bd226381347690b8c82a820d83ef236494895031700117cf630103",
-      "record_hash": "4965a0386b71d9a341a70cac75a6e2d4369196987cc18d53a49bc52bc64cd8c8"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "d968340d3b2a6f8f7eebf63312106a48905084867182b43da92b86aea140ef7d",
+      "record_hash": "3f3234091f8b6088032a12309551607a6c82b2016c1da1d7b0f3dbcda7911399",
+      "signature": "1c530ccd07f9d3ffc1b4ceea28c98377335795a4c722444087b65acdbc852533dc7ac551e96648055365943bb968244efb13723338747e3e8d30b25184ab78c6"
     },
     {
-      "event_id": "6d2db9e3-c680-4238-b4c2-b198176e7050",
+      "event_id": "02e39b4e-4b6a-40ab-8fbf-f9baeef8b474",
+      "seq": 54,
       "timestamp": "2026-01-12T17:50:01Z",
       "actor_id": "u-nurse-11",
       "role": "nurse",
@@ -731,11 +883,14 @@
       "action": "view_alert",
       "resource": "alert:ORTHO-09-8202",
       "incident_id": null,
-      "prev_hash": "4965a0386b71d9a341a70cac75a6e2d4369196987cc18d53a49bc52bc64cd8c8",
-      "record_hash": "52bbb2c3909289b96d916fc5265b65e754ebf71290df6cf9a4a622c152094401"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "3f3234091f8b6088032a12309551607a6c82b2016c1da1d7b0f3dbcda7911399",
+      "record_hash": "826c5d2482eb1968e31ede9f8a9c1169b2173bd0241d1920b6fceb4e9e503aa9",
+      "signature": "5d927f6b3ee6f948d22ad4a1c2964319d7f22e45d376b7f7b7b2640a53819b66f9e36aa7b0c34c76b9743bff3a48d02faafb699ed81f60f227ab33e132e72519"
     },
     {
-      "event_id": "3ea485f2-4c24-45a1-abef-a1434e0aa561",
+      "event_id": "e05474e1-f96e-4ffa-a102-6560342eedfe",
+      "seq": 55,
       "timestamp": "2026-01-12T18:04:32Z",
       "actor_id": "u-virtual_sitter-03",
       "role": "virtual_sitter",
@@ -744,11 +899,14 @@
       "action": "view_pose",
       "resource": "pose:ORTHO-01",
       "incident_id": null,
-      "prev_hash": "52bbb2c3909289b96d916fc5265b65e754ebf71290df6cf9a4a622c152094401",
-      "record_hash": "b8bd4f2eb8894a866226f24d0de1e7f202d021cab9a0d4cbfdacff4188f6f11d"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "826c5d2482eb1968e31ede9f8a9c1169b2173bd0241d1920b6fceb4e9e503aa9",
+      "record_hash": "33c14fbd015b57ed1ff23c913a70268f862901017de7b91108b2fe24c0af5dcb",
+      "signature": "ebaebf65b59e5ed8b077605771ed65e1b3361a9a28a340b59690b039deee75b2b72ecdc39ef02749bd5626c8eab381cb99921b09d4bf1449d33f34f26d98e919"
     },
     {
-      "event_id": "943635c8-ce56-4e27-8814-dc4a43217038",
+      "event_id": "a7f47514-1ce5-4211-bfe7-b40616cfd29b",
+      "seq": 56,
       "timestamp": "2026-01-12T18:14:11Z",
       "actor_id": "u-charge_nurse-04",
       "role": "charge_nurse",
@@ -757,11 +915,14 @@
       "action": "view_pose",
       "resource": "pose:ORTHO-10",
       "incident_id": null,
-      "prev_hash": "b8bd4f2eb8894a866226f24d0de1e7f202d021cab9a0d4cbfdacff4188f6f11d",
-      "record_hash": "e02060eedbeab8adf5f703639996a69c24d09c4a97eabde96c292788551f27d8"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "33c14fbd015b57ed1ff23c913a70268f862901017de7b91108b2fe24c0af5dcb",
+      "record_hash": "fcf80cb77eaf2faf12dc2f15b3473b576eb8c5044eda464041088d5eaa7fba78",
+      "signature": "df87e749fc315bdb80aff7424ffcc59fbc5228975e287abf16ba6003b94e4bf609a5ad3c466dd6ff7157c0069f1fadb8563491e7d0e769ca4411d5e549fa689e"
     },
     {
-      "event_id": "e820ba0f-6aed-4476-8dd1-9d7fb71f244e",
+      "event_id": "8df80a8d-1121-44cc-b4b5-f9d520eb965a",
+      "seq": 57,
       "timestamp": "2026-01-12T18:19:32Z",
       "actor_id": "u-virtual_sitter-03",
       "role": "virtual_sitter",
@@ -770,11 +931,14 @@
       "action": "view_pose",
       "resource": "pose:ORTHO-11",
       "incident_id": null,
-      "prev_hash": "e02060eedbeab8adf5f703639996a69c24d09c4a97eabde96c292788551f27d8",
-      "record_hash": "6f507f5f43724777c8b9d89ab8ee9275c400046be26722d75a2a78f938fa5e40"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "fcf80cb77eaf2faf12dc2f15b3473b576eb8c5044eda464041088d5eaa7fba78",
+      "record_hash": "51ed209cbfc09300701cd25009d68841ddcc12b0286ad54a5997ef1dd33d8351",
+      "signature": "3b2c0ab195611158f7c6a9f93f90a3e0ebb596bf1ba3a29c69ab1be3710d28550eda65293e06e8dcb9d22f38ab47eaa26a3746cabba59f786c439011ba9aa28f"
     },
     {
-      "event_id": "b733640c-be43-49e6-87b9-c18a486dd1b6",
+      "event_id": "503a5972-365e-41e0-a0c0-3b1062fb60e7",
+      "seq": 58,
       "timestamp": "2026-01-12T18:51:19Z",
       "actor_id": "u-physician-07",
       "role": "physician",
@@ -783,11 +947,14 @@
       "action": "view_pose",
       "resource": "pose:ORTHO-11",
       "incident_id": null,
-      "prev_hash": "6f507f5f43724777c8b9d89ab8ee9275c400046be26722d75a2a78f938fa5e40",
-      "record_hash": "aa42e322b1491af1e26e26fca0b6bda7b33b3ee4917f54137695a9ec704d3402"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "51ed209cbfc09300701cd25009d68841ddcc12b0286ad54a5997ef1dd33d8351",
+      "record_hash": "bb4c6b5ac8f6bb805dfa692278533ed2c9afd3c1d26681c54d0827aba96c950b",
+      "signature": "cf56a2fbc99eb1a22041262340f27d63731227fd9e8231459568455ddd8373076118ac5ac52e58cd60a27d9b02c31c4ddca8d83b8a0473a543eac96a5743b830"
     },
     {
-      "event_id": "a6e915bf-d6de-4870-98d2-e69836370fcc",
+      "event_id": "28f58ad5-0403-48ac-bddb-8df428bb15c2",
+      "seq": 59,
       "timestamp": "2026-01-12T18:57:27Z",
       "actor_id": "u-charge_nurse-09",
       "role": "charge_nurse",
@@ -796,8 +963,26 @@
       "action": "view_pose",
       "resource": "pose:NEURO-10",
       "incident_id": null,
-      "prev_hash": "aa42e322b1491af1e26e26fca0b6bda7b33b3ee4917f54137695a9ec704d3402",
-      "record_hash": "c121691b45cbe57744b9aef1e98fbd2a2662bfe861c97c99cf17e62d7249bbcc"
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "bb4c6b5ac8f6bb805dfa692278533ed2c9afd3c1d26681c54d0827aba96c950b",
+      "record_hash": "9af29c8664395b870d593ec12e9d53afe33b528b3c3961f0dbe781dee1b92be1",
+      "signature": "896656bd52431d10b8143fa0dc6929e085217f3ed9992c1052a997f865565322849564c6721b1beab434bf5e0451b4ed907c79d623e3bc6bb7b9005b11c8b84d"
+    },
+    {
+      "event_id": "0e399923-0c9d-43ec-af6a-a770b2bf5b51",
+      "seq": 60,
+      "timestamp": "2026-01-12T18:57:27Z",
+      "actor_id": "sys-auditd-01",
+      "role": "secops_admin",
+      "assigned_ward": "SYS",
+      "room_id": "SYS-00",
+      "action": "heartbeat",
+      "resource": "audit-chain",
+      "incident_id": null,
+      "key_id": "dev-ec-p256-01",
+      "prev_hash": "9af29c8664395b870d593ec12e9d53afe33b528b3c3961f0dbe781dee1b92be1",
+      "record_hash": "8ab5928cb9fb8100f6650bb6dff04808c2f5eb8c883539975f28d0e812a56800",
+      "signature": "f00f921fa4ed3807309783616d1b573b13e99f6668cd5c508e5eecc784c228d95eba0d6588ea5f336f7c3294495398c0b07e51b024537b7d209b0ebc7c73751f"
     }
   ]
 }

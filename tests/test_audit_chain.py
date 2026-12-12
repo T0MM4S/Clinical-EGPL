@@ -10,8 +10,13 @@ from src.audit import (GENESIS_HASH, KEYS, generate_synthetic_access_log, log_ac
 T = "2026-01-12T09:00:00Z"
 
 
+def core(out):
+    """The three Phase 2 keys of verify_audit_chain's result (Phase 4 added four more)."""
+    return {k: out[k] for k in ("valid", "verified_count", "broken_at_event_id")}
+
+
 def canonical_hash(record, prev_hash):
-    payload = {k: v for k, v in record.items() if k not in ("prev_hash", "record_hash")}
+    payload = {k: v for k, v in record.items() if k not in ("prev_hash", "record_hash", "signature")}
     text = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256((prev_hash + text).encode("utf-8")).hexdigest()
 
@@ -34,8 +39,9 @@ def recs(path):
     return [json.loads(l) for l in lines(path)]
 
 
-def test_schema_ends_with_incident_id_prev_hash_record_hash():
-    assert KEYS[-3:] == ("incident_id", "prev_hash", "record_hash")
+def test_schema_ends_with_key_id_prev_hash_record_hash_signature():
+    assert KEYS[-4:] == ("key_id", "prev_hash", "record_hash", "signature")
+    assert "seq" in KEYS and KEYS.index("incident_id") < KEYS.index("key_id")
     assert GENESIS_HASH == "0" * 64
 
 
@@ -91,13 +97,15 @@ def test_generator_and_logger_share_one_record_builder(tmp_path):
 def test_generated_logs_always_verify(tmp_path, mode):
     p = tmp_path / "g.jsonl"
     generate_synthetic_access_log(str(p), 200, 42, breach_mode=mode)
-    assert verify_audit_chain(str(p)) == {"valid": True, "verified_count": 200, "broken_at_event_id": None}
+    assert core(verify_audit_chain(str(p))) == {"valid": True, "verified_count": 200, "broken_at_event_id": None}
 
 
 def test_empty_file_is_valid(tmp_path):
     p = tmp_path / "e.jsonl"
     p.write_text("")
-    assert verify_audit_chain(str(p)) == {"valid": True, "verified_count": 0, "broken_at_event_id": None}
+    assert verify_audit_chain(str(p)) == {
+        "valid": True, "verified_count": 0, "broken_at_event_id": None, "seq_ok": True, "signatures_valid": True,
+        "first_bad_seq": None, "first_bad_signature_event_id": None}
 
 
 def test_missing_file_raises(tmp_path):
@@ -111,7 +119,7 @@ def test_editing_a_field_is_detected_at_that_record(tmp_path):
     rs = recs(p)
     rs[2]["actor_id"] = "u-someone-else"
     rewrite(p, rs)
-    assert verify_audit_chain(str(p)) == {"valid": False, "verified_count": 2, "broken_at_event_id": "evt-2"}
+    assert core(verify_audit_chain(str(p))) == {"valid": False, "verified_count": 2, "broken_at_event_id": "evt-2"}
 
 
 def test_deleting_an_interior_line_is_detected(tmp_path):
@@ -120,7 +128,9 @@ def test_deleting_an_interior_line_is_detected(tmp_path):
     rs = recs(p)
     del rs[1]
     rewrite(p, rs)
-    assert verify_audit_chain(str(p)) == {"valid": False, "verified_count": 1, "broken_at_event_id": "evt-2"}
+    out = verify_audit_chain(str(p))
+    assert core(out) == {"valid": False, "verified_count": 1, "broken_at_event_id": "evt-2"}
+    assert out["seq_ok"] is False and out["first_bad_seq"] == 2     # seq 1, 3, 4: the gap is at position 2
 
 
 def test_deleting_the_first_line_is_detected(tmp_path):
@@ -148,7 +158,7 @@ def test_legacy_unchained_record_fails_closed(tmp_path):
     rs = recs(p)
     rs[1].pop("record_hash")
     rewrite(p, rs)
-    assert verify_audit_chain(str(p)) == {"valid": False, "verified_count": 1, "broken_at_event_id": "evt-1"}
+    assert core(verify_audit_chain(str(p))) == {"valid": False, "verified_count": 1, "broken_at_event_id": "evt-1"}
     rs = recs(p)
     rs[0]["prev_hash"] = None
     rewrite(p, rs)
@@ -163,23 +173,31 @@ def test_malformed_line_raises_with_line_number(tmp_path):
         verify_audit_chain(str(p))
 
 
-def test_known_limit_trailing_record_deletion_is_not_detected(tmp_path):
-    """Documented in THREAT_MODEL.md: without an external anchor the last record can vanish silently."""
+def test_known_limit_trailing_record_deletion_is_not_detected_by_the_chain_alone(tmp_path):
+    """Documented in THREAT_MODEL.md (T7): the surviving records stay contiguous and correctly signed, so
+    seq_ok is true too. Only the signed external checkpoint (src/anchor.py) catches this."""
     p = tmp_path / "a.jsonl"
     write_log(p)
     rewrite(p, recs(p)[:-1])
-    assert verify_audit_chain(str(p))["valid"] is True
+    out = verify_audit_chain(str(p))
+    assert out["valid"] is True and out["seq_ok"] is True and out["signatures_valid"] is True
 
 
-def test_known_limit_an_attacker_with_write_access_can_recompute_the_chain(tmp_path):
-    """Documented in THREAT_MODEL.md: the chain is tamper-evident, not tamper-proof."""
+def test_recomputing_the_whole_chain_no_longer_works_because_the_attacker_cannot_sign(tmp_path):
+    """THE Phase 4 proof (T8): hashes AND seq are rewritten correctly, the old signatures stay."""
     p = tmp_path / "a.jsonl"
     write_log(p)
     rs = recs(p)
     rs[1]["actor_id"] = "u-forged"
     prev = "0" * 64
-    for r in rs:
+    for i, r in enumerate(rs, start=1):
+        r["seq"] = i
         r["prev_hash"] = prev
         r["record_hash"] = prev = canonical_hash(r, r["prev_hash"])
     rewrite(p, rs)
-    assert verify_audit_chain(str(p))["valid"] is True
+    out = verify_audit_chain(str(p))
+    assert out["verified_count"] == 4 and out["broken_at_event_id"] is None      # the chain itself looks perfect
+    assert out["seq_ok"] is True
+    assert out["signatures_valid"] is False
+    assert out["first_bad_signature_event_id"] == "evt-1"   # evt-0 is untouched; evt-1 onward carry old signatures
+    assert out["valid"] is False

@@ -3,7 +3,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from src.audit import (ALLOWED_ACTIONS, BREACH_EVENTS, BREACH_MIN_EVENTS, BREACH_MODES, KEYS, ROLES,
+from src.audit import (ALLOWED_ACTIONS, BREACH_EVENTS, BREACH_MIN_EVENTS, BREACH_MODES, KEYS, ROLES, SYSTEM_ACTIONS,
+                       _real_events,
                        verify_audit_chain, generate_synthetic_access_log,
                        log_access_event)
 
@@ -27,11 +28,13 @@ def test_log_access_event_writes_exact_keys_in_order_and_returns_none(tmp_path):
     assert result is None
     line = p.read_text().strip()
     rec = json.loads(line)
-    assert list(rec) == ["event_id", "timestamp", "actor_id", "role", "assigned_ward",
-                         "room_id", "action", "resource", "incident_id", "prev_hash", "record_hash"]
+    assert list(rec) == ["event_id", "seq", "timestamp", "actor_id", "role", "assigned_ward",
+                         "room_id", "action", "resource", "incident_id", "key_id", "prev_hash", "record_hash",
+                         "signature"]
     assert list(rec) == list(KEYS)
-    hashes = {k: rec.pop(k) for k in ("prev_hash", "record_hash")}
-    assert rec == {"event_id": "evt-1", "timestamp": "2026-01-12T09:00:00Z", "actor_id": "u-1",
+    assert len(rec["signature"]) == 128 and rec["key_id"] == "dev-ec-p256-01"
+    hashes = {k: rec.pop(k) for k in ("prev_hash", "record_hash", "signature")}
+    assert rec == {"event_id": "evt-1", "seq": 1, "key_id": "dev-ec-p256-01", "timestamp": "2026-01-12T09:00:00Z", "actor_id": "u-1",
                    "role": "nurse", "assigned_ward": "ICU", "room_id": "ICU-03", "action": "view_alert",
                    "resource": "alert:ICU-03-1001", "incident_id": None}
     assert hashes["prev_hash"] == "0" * 64 and len(hashes["record_hash"]) == 64
@@ -90,7 +93,8 @@ def test_generator_writes_exactly_n_valid_unique_sorted_events(tmp_path, mode):
     assert all(b["prev_hash"] == a["record_hash"] for a, b in zip(recs, recs[1:]))
     assert len({r["event_id"] for r in recs}) == 200
     assert [ts(r) for r in recs] == sorted(ts(r) for r in recs)
-    assert all(r["action"] in ALLOWED_ACTIONS for r in recs)
+    assert all(r["action"] in ALLOWED_ACTIONS + SYSTEM_ACTIONS for r in recs)
+    assert [r["seq"] for r in recs] == list(range(1, 201))
     assert not any("video" in r["resource"] or r["resource"].endswith(".mp4") for r in recs)
 
 
@@ -155,7 +159,9 @@ def test_break_glass_is_an_allowed_action_and_unknown_still_refused(tmp_path):
 def test_modes_and_minimums_are_declared():
     assert BREACH_MODES == ("none", "insider", "bulk_exfil", "break_glass", "audit_tamper")
     assert set(BREACH_MIN_EVENTS) == set(BREACH_MODES)
-    assert BREACH_MIN_EVENTS["insider"] == BREACH_EVENTS
+    # n_events counts heartbeats too, so the insider pattern needs a few more records than its 35 events.
+    assert _real_events(BREACH_MIN_EVENTS["insider"]) == BREACH_EVENTS
+    assert _real_events(BREACH_MIN_EVENTS["insider"] - 1) < BREACH_EVENTS
 
 
 def test_old_breach_keyword_is_gone_and_unknown_mode_refused(tmp_path):
@@ -235,7 +241,7 @@ def test_calibration_clean_traffic_stays_under_rule_thresholds(tmp_path, n, seed
     for r in read(p):
         if r["action"] in ("view_alert", "view_pose"):
             views.setdefault(r["actor_id"], []).append(ts(r))
-        else:
+        elif r["action"] == "break_glass":
             glass.setdefault(r["actor_id"], []).append(ts(r))
     for times in views.values():
         assert max(sum(1 for u in times if 0 <= (u - t).total_seconds() < 300) for t in times) < 20

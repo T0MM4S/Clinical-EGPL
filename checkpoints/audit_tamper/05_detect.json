@@ -57,7 +57,11 @@
     "chain_status": {
       "valid": false,
       "verified_count": 30,
-      "broken_at_event_id": "6013e022-53cd-4ee8-af02-ecd434a71692"
+      "broken_at_event_id": "22210d76-d4cf-43c1-9a3b-0fe3d1262cc8",
+      "seq_ok": true,
+      "signatures_valid": false,
+      "first_bad_seq": null,
+      "first_bad_signature_event_id": "22210d76-d4cf-43c1-9a3b-0fe3d1262cc8"
     },
     "timeline": [
       {
