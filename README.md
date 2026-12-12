@@ -7,8 +7,12 @@ pipeline. It is a lab-scale study, not a clinical device, and not an assessment 
 ## Pipeline
 
 Six checkpoints per scenario: extract (pose landmarks, no raw video stored), classify, evaluate, audit
-(hash-chained access log), detect (Sigma rules), report (incident). Four synthetic scenarios live in `scenarios/`, and
-their exported checkpoints in `checkpoints/`.
+(signed, hash-chained access log), detect (Sigma rules), report (incident). Six synthetic scenarios live in `scenarios/`, and
+their exported checkpoints in `checkpoints/`: `clean_catch`, `adl_near_miss`, `insider_breach`, `audit_tamper`,
+`log_truncation` and `camera_freeze`.
+
+Signing caveat: audit records and checkpoints are signed with an **INSECURE** dev key whose private half is committed
+in `keys/dev/`, so the signatures prove the plumbing works, not who wrote a log.
 
 ## Run it
 
@@ -35,4 +39,6 @@ node --test tests/web/test_*.mjs
 
 - `docs/PHASE2.md` hardening: model pinning, audit chain, rules, incidents, CI
 - `docs/PHASE3.md` the web demo, serving, hash parity
+- `docs/PHASE4.md` signed records, the anchor, sensor detections, six scenarios, rulings
+- `keys/dev/INSECURE-DEV-KEYS.md` why the dev key is public
 - `docs/THREAT_MODEL.md`

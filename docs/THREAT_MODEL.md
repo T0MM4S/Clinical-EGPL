@@ -65,6 +65,11 @@ The chain still **cannot**, on its own:
 Before Phase 4 the chain could not stop an attacker from recomputing the chain forward from a modified record.
 That is now stopped by the signatures, with the key-custody caveat above.
 
+The demo page repeats these checks in the browser (`web/chain.js`, WebCrypto only) against the same INSECURE public
+key and the checkpoint embedded in the page. The page and the checkpoint come from one build, so a browser check shows
+the code agrees with Python, not that the page was served by a trustworthy party. Floats and booleans are rejected by
+Python and the build script; JavaScript cannot tell `1.0` from `1`.
+
 Appends assume a single writer. Concurrent writers can interleave and break the chain.
 
 ## Roles and access model

@@ -1,7 +1,7 @@
 # Phase 3 notes: the interactive web demo
 
 `web/index.html` is a generated, committed, self-contained page. It embeds the real checkpoint data of four
-synthetic scenarios and replays the pipeline stage by stage next to a client-side view of the hash-chained access log.
+synthetic scenarios (six since Phase 4, see `docs/PHASE4.md`) and replays the pipeline stage by stage next to a client-side view of the hash-chained access log.
 
 ## Building
 
@@ -31,7 +31,7 @@ replay, ledger and rules all work. The one exception is hash re-verification: th
 `src/audit.py::verify_audit_chain`. Canonical JSON is every field except `prev_hash` and `record_hash`, with keys sorted
 by code point, separators `,` and `:`, and non-ASCII characters written as-is.
 
-**Audit records must stay strings or nulls.** The JavaScript serializer deliberately throws on numbers, booleans,
+**Audit records must stay strings, nulls or safe integers.** (Phase 3 allowed strings and nulls only; Phase 4 added safe integers for `seq`, see `docs/PHASE4.md`. Floats and booleans are still refused.) The JavaScript serializer deliberately throws on numbers, booleans,
 arrays and objects, because Python and JavaScript format numbers differently (`1.0` against `1`) and a silent
 mismatch would make an intact log look tampered with, or the reverse. If a record ever needs a numeric field, add it
 to both serializers together with a parity test first.
@@ -44,7 +44,7 @@ and `tests/test_web_chain_parity.py`, which runs both verifiers over edited, del
 "Edit the selected record" changes an in-memory copy only. The embedded data, the checkpoints and the files on disk are
 never modified. Switching scenario or pressing "Restore real data" discards the copy. The simulator shows tamper
 evidence for edits and interior deletions. It is not tamper proof: someone who rewrites every later hash defeats a
-chain with no external anchor.
+chain with no external anchor (Phase 4 adds signatures and a signed checkpoint, see `docs/PHASE4.md`).
 
 ## Keyboard and motion
 
