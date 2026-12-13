@@ -1,0 +1,27 @@
+# Line endings: source, config, docs and fixtures are LF in the repository AND in every checkout (Windows included),
+# because the signed rule-pack manifest, the hash-chained logs and the browser parity tests compare exact content.
+*.py    text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.json  text eol=lf
+*.jsonl text eol=lf
+*.csv   text eol=lf
+*.md    text eol=lf
+*.js    text eol=lf
+*.mjs   text eol=lf
+*.html  text eol=lf
+*.css   text eol=lf
+*.sh    text eol=lf
+*.txt   text eol=lf
+
+# The scenario pose fixtures were written by Python's csv module and are committed with CRLF, and the scenario
+# byte-identity checks compare them against phase-4. Git must not convert them in either direction.
+scenarios/*/pose.csv -text
+
+# Binary assets are never treated as text (the pose model is hashed as raw bytes).
+*.task   binary
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.whl    binary
+*.bundle binary

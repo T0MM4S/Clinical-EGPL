@@ -55,13 +55,25 @@ def render_manifest(manifest: dict) -> str:
     return json.dumps(manifest, sort_keys=True, indent=2) + "\n"
 
 
+def _normalize_rule_bytes(data: bytes) -> bytes:
+    """Rule-file bytes with CRLF turned into LF, so a Windows or autocrlf checkout hashes like a Linux one.
+
+    ONLY for text rule files, and only used by rules_listing. Never use it for the model: that file is binary, may
+    contain 0D 0A pairs by chance, and must hash as stored, or the digest would change and real tampering could hide.
+    A lone CR is left alone: it is content, not a line-ending convention.
+    """
+    return data.replace(b"\r\n", b"\n")
+
+
 def rules_listing(rules_dir) -> list:
-    """[{filename, sha256}] for every Sigma file under rules_dir, sorted by relative path (recursive, like the loader)."""
+    """[{filename, sha256}] for every Sigma file under rules_dir, sorted by relative path (recursive, like the loader).
+    Each hash is over the file with CRLF normalised to LF (see _normalize_rule_bytes); build and verify share this."""
     rules_dir = Path(rules_dir)
     if not rules_dir.is_dir():
         raise ValueError(f"rules directory not found: {rules_dir}")
     files = sorted({p for suffix in ("*.yml", "*.yaml") for p in rules_dir.rglob(suffix) if p.is_file()})
-    return [{"filename": p.relative_to(rules_dir).as_posix(), "sha256": _sha256_hex(p.read_bytes())} for p in files]
+    return [{"filename": p.relative_to(rules_dir).as_posix(), "sha256": _sha256_hex(_normalize_rule_bytes(p.read_bytes()))}
+            for p in files]
 
 
 def _rules_message(rules: list) -> bytes:

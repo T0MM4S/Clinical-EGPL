@@ -202,6 +202,44 @@ def test_rulepack_rejects_changed_deleted_and_unlisted_rule_files(tmp_path, dev_
         verify_rulepack_manifest(str(path), str(rules), trusted(dev_signer))
 
 
+def test_rulepack_verifies_when_rule_files_have_crlf_line_endings_but_still_fails_on_content(tmp_path, dev_signer):
+    # A Windows or autocrlf checkout turns every rule file's LF into CRLF. Bytes differ, content does not.
+    rules = tmp_path / "rules"
+    rules.mkdir()
+    (rules / "a.yml").write_bytes(b"title: A\nlevel: low\n")
+    (rules / "b.yml").write_bytes(b"title: B\ndetection:\n  x: 1\n")
+    path = tmp_path / "r.json"
+    path.write_text(json.dumps(build_rulepack_manifest(str(rules), dev_signer, TS)))
+    for f in rules.glob("*.yml"):
+        f.write_bytes(f.read_bytes().replace(b"\n", b"\r\n"))
+    assert b"\r\n" in (rules / "a.yml").read_bytes()
+    verify_rulepack_manifest(str(path), str(rules), trusted(dev_signer))               # passes: line endings only
+    # a manifest BUILT from the CRLF copy is the same manifest, so either checkout can build or verify
+    assert build_rulepack_manifest(str(rules), dev_signer, TS)["rules"] == json.loads(path.read_text())["rules"]
+    # and any real content change inside a CRLF file still fails closed
+    (rules / "a.yml").write_bytes(b"title: A\r\nlevel: critical\r\n")
+    with pytest.raises(ValueError, match=r"a\.yml SHA-256"):
+        verify_rulepack_manifest(str(path), str(rules), trusted(dev_signer))
+    # a lone CR or a missing final newline is a content change, not a line-ending convention
+    (rules / "a.yml").write_bytes(b"title: A\rlevel: low\r")
+    with pytest.raises(ValueError, match=r"a\.yml SHA-256"):
+        verify_rulepack_manifest(str(path), str(rules), trusted(dev_signer))
+
+
+def test_model_manifest_still_hashes_raw_bytes_so_crlf_pairs_are_never_normalised(tmp_path, dev_signer):
+    # The model is binary and may legitimately contain 0D 0A; it must hash exactly as stored.
+    model = tmp_path / "fake.task"
+    model.write_bytes(b"\x00\x01line\r\nbreak\x02")
+    m = build_model_manifest(str(model), dev_signer, TS)
+    assert m["sha256"] == hashlib.sha256(b"\x00\x01line\r\nbreak\x02").hexdigest()
+    path = tmp_path / "m.json"
+    path.write_text(json.dumps(m))
+    verify_model_manifest(str(path), str(model), trusted(dev_signer))
+    model.write_bytes(b"\x00\x01line\nbreak\x02")                                   # one CRLF turned into LF
+    with pytest.raises(ValueError, match="SHA-256 does not match"):
+        verify_model_manifest(str(path), str(model), trusted(dev_signer))
+
+
 def test_rulepack_rejects_untrusted_key_missing_manifest_and_bad_shape(tmp_path, dev_signer, other_signer):
     rules = make_rules(tmp_path)
     path = tmp_path / "r.json"
