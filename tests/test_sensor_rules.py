@@ -145,8 +145,8 @@ def load(scenario, stage):
     return json.loads((CPS / scenario / stage).read_text())
 
 
-def test_there_are_six_scenarios_with_inputs_and_checkpoints():
-    assert len(SCENARIOS) == 6
+def test_there_are_seven_scenarios_with_inputs_and_checkpoints():
+    assert len(SCENARIOS) == 7
     for name in SCENARIOS:
         assert (SCEN / name / "access_log.jsonl").is_file() and (CPS / name / "05_detect.json").is_file()
         assert (CPS / name / "chain_checkpoint.json").is_file()

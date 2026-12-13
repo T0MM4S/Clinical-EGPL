@@ -22,10 +22,12 @@ from src.classify import classify_fall
 from src.detect import run_sigma_rules
 from src.evaluate import EXPERIMENT_NAME, evaluate_run
 from src.extract import key_frames, sensor_flags
-from src.investigate import build_incident
+from src.investigate import build_incident, build_incident_from_group, correlate_incidents
+from src.rule_catalog import load_catalog
 
 ROOT = Path(__file__).resolve().parent.parent
-SCENARIOS = ("clean_catch", "adl_near_miss", "insider_breach", "audit_tamper", "log_truncation", "camera_freeze")
+SCENARIOS = ("clean_catch", "adl_near_miss", "insider_breach", "audit_tamper", "log_truncation", "camera_freeze",
+             "kill_chain")
 DEFAULT_SCENARIOS_DIR = ROOT / "scenarios"
 DEFAULT_RULES_DIR = ROOT / "detection-rules"
 
@@ -125,6 +127,36 @@ def _audit_doc(name, events: list, chain_status: dict, anchor_status: dict | Non
     }
 
 
+def _synthetic_stamp(events: list, chain_status: dict | None, anchor_status: dict | None):
+    """Timestamp for the synthetic integrity match, so it can be placed in a chain. A chain or signature failure
+    takes the timestamp of the first bad record; an anchor failure takes the last record still in the log.
+    Returns None when nothing can place it."""
+    by_id = {}
+    for e in events:
+        by_id.setdefault(e["event_id"], e)
+    for key in ("broken_at_event_id", "first_bad_signature_event_id"):
+        found = by_id.get((chain_status or {}).get(key))
+        if found:
+            return found["timestamp"]
+    if anchor_status is not None and not anchor_status.get("anchored", True) and events:
+        return events[-1]["timestamp"]
+    return None
+
+
+def _correlated_incidents(raw: list, events: list, chain_status, anchor_status) -> list:
+    """One incident per correlated group that spans two or more planes (single-plane groups stay covered by the
+    scenario's `incident`). Works on copies: the synthetic match is stamped here, not in the exported matches."""
+    catalog = load_catalog()
+    stamp = _synthetic_stamp(events, chain_status, anchor_status)
+    known = {e["event_id"] for e in events}
+    placed = [{**m, "timestamp": stamp} if m["event_id"] not in known else m for m in raw]
+    out = []
+    for group in correlate_incidents(placed, events):
+        if len({catalog[m["rule_title"]]["plane"] for m in group}) >= 2:
+            out.append(build_incident_from_group(group, events, catalog, chain_status, anchor_status))
+    return out
+
+
 def _detect_doc(name, log_path: Path, events: list, rules_dir: Path, chain_status: dict | None = None,
                 anchor_status: dict | None = None, checkpoint_path=None) -> dict:
     by_id = {}
@@ -150,7 +182,7 @@ def _detect_doc(name, log_path: Path, events: list, rules_dir: Path, chain_statu
         for r in SigmaCollection.load_ruleset([rules_dir]).get_output_rules()
     ]
     rules.sort(key=lambda r: (r["title"], r["id"]))     # file listing order differs per OS; the output must not
-    return {
+    doc = {
         "stage": "detect", "scenario": name, "engine": "pySigma SigmaMatcher",
         "rules": rules,
         "n_matches": len(matches),
@@ -159,6 +191,15 @@ def _detect_doc(name, log_path: Path, events: list, rules_dir: Path, chain_statu
         "incident": build_incident(raw, events, chain_status, anchor_status),
         "matches": matches,
     }
+    correlated = _correlated_incidents(raw, events, chain_status, anchor_status)
+    if correlated:                  # additive: scenarios with no cross-plane chain keep their exact Phase 4 output
+        out = {}
+        for k, v in doc.items():
+            out[k] = v
+            if k == "incident":
+                out["correlated_incidents"] = correlated
+        doc = out
+    return doc
 
 
 def _report_doc(name, meta, classify_doc, evaluate_doc, audit_doc, detect_doc) -> dict:

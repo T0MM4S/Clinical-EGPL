@@ -18,7 +18,8 @@ from src.audit import GENESIS_HASH, MAX_SAFE_INTEGER, _record_hash  # noqa: E402
 from src.signing import DEV_KEY_ID, DEV_PUBLIC_KEY_PATH  # noqa: E402
 from src.rule_catalog import CATALOG_PATH, load_catalog  # noqa: E402
 
-SCENARIOS = ("clean_catch", "adl_near_miss", "insider_breach", "audit_tamper", "log_truncation", "camera_freeze")
+SCENARIOS = ("clean_catch", "adl_near_miss", "insider_breach", "audit_tamper", "log_truncation", "camera_freeze",
+             "kill_chain")
 STAGES = ("01_extract", "02_classify", "03_evaluate", "04_audit", "05_detect", "06_report")
 MARKER = "<!--BUNDLE_DATA-->"
 DEFAULT_TEMPLATE = ROOT / "web" / "template.html"
@@ -116,7 +117,7 @@ def _embed(obj) -> str:
 
 
 def build_bundle(checkpoints_dir, output_path, template_path=None) -> None:
-    """Read all six checkpoints of all six scenarios plus the rule catalog; write one HTML file.
+    """Read all six stage checkpoints of all seven scenarios plus the rule catalog; write one HTML file.
 
     Raises FileNotFoundError (naming the scenario and stage) for a missing checkpoint and ValueError for a
     malformed one. Nothing is written unless every input is valid.

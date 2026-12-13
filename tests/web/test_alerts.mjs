@@ -91,3 +91,27 @@ test("rule title missing from catalog throws naming it", () => {
   const c = catalog.filter((x) => x.title !== "Repeated Break-Glass Access By One Account");
   assert.throws(() => formatIncidentPanel(d, r, c), /Repeated Break-Glass Access By One Account/);
 });
+
+test("kill_chain: a correlated critical incident lists its stages in time order across three planes", () => {
+  const [d, r] = load("kill_chain");
+  const p = formatIncidentPanel(d, r, catalog);
+  assert.equal(p.incident.correlated.length, 1);
+  const c = p.incident.correlated[0];
+  assert.equal(c.severity, "critical");
+  assert.deepEqual(c.stages.map((s) => s.plane), ["access", "sensor", "integrity"]);
+  assert.deepEqual(c.stages.map((s) => s.timestamp), [...c.stages.map((s) => s.timestamp)].sort());
+  assert.equal(c.id, d.correlated_incidents[0].incident_id);
+});
+
+test("scenarios without a cross-plane chain carry no correlated key at all", () => {
+  for (const name of ["insider_breach", "audit_tamper", "camera_freeze"]) {
+    const [d, r] = load(name);
+    assert.equal("correlated" in formatIncidentPanel(d, r, catalog).incident, false, name);
+  }
+});
+
+test("a malformed correlated_incidents value is refused", () => {
+  const [d, r] = load("kill_chain");
+  assert.throws(() => formatIncidentPanel({ ...d, correlated_incidents: "nope" }, r, catalog), /correlated_incidents/);
+  assert.throws(() => formatIncidentPanel({ ...d, correlated_incidents: [{}] }, r, catalog), /chain_stages/);
+});

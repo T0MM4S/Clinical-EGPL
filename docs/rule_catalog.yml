@@ -1,34 +1,41 @@
 # Single source of truth for rule -> MITRE ATT&CK technique (and, for sensor-plane rules, the MITRE ATLAS
 # technique in atlas_id / atlas_name) and rule -> recommended analyst action.
+# Every rule also names its `plane` (access, sensor or integrity): the part of the system the rule watches,
+# which src/investigate.py uses to tell a cross-plane chain from a burst of one kind of alert.
 # Read by src/rule_catalog.py (used by src/investigate.py) and checked against docs/THREAT_MODEL.md
 # and detection-rules/*.yml by tests, so the three cannot drift apart.
 rules:
   - title: Off-Ward Access To Patient Monitoring Data
     file: off_ward_access.yml
+    plane: access
     level: medium
     mitre_id: T1078
     mitre_name: Valid Accounts
     action: Ask the actor's charge nurse whether the access was clinically justified; if not, review the actor's other access in the incident timeline and escalate to security.
   - title: Bulk Telemetry Exfiltration By One Account
     file: bulk_telemetry_exfiltration.yml
+    plane: access
     level: high
     mitre_id: T1213
     mitre_name: Data from Information Repositories
     action: Suspend the account's access to monitoring data pending review, preserve the audit log, and review everything the account viewed in the window.
   - title: Repeated Break-Glass Access By One Account
     file: break_glass_abuse.yml
+    plane: access
     level: high
     mitre_id: T1548
     mitre_name: Abuse Elevation Control Mechanism
     action: Require the actor to document the emergency for each override and have a clinical lead review every break-glass access in the window.
   - title: Audit Log Chain Integrity Failure
     file: audit_tamper_or_telemetry_drop.yml
+    plane: integrity
     level: critical
     mitre_id: T1070
     mitre_name: Indicator Removal
     action: Treat the log as untrusted from the broken record onward, restore it from the last verified copy, and open a security investigation into who had write access.
   - title: Repeated Camera Freeze Suggests Replayed Feed
     file: camera_freeze_replay.yml
+    plane: sensor
     level: high
     mitre_id: T1565.002
     mitre_name: Data Manipulation - Transmitted Data Manipulation
@@ -37,6 +44,7 @@ rules:
     action: Check the camera and its network path, compare the frozen frame ranges with what staff saw in the room, treat fall detection on that camera as blind until the feed is verified live, and keep the edge device's logs.
   - title: Repeated Visibility Collapse Suggests Sensor Blinding
     file: sensor_blinding.yml
+    plane: sensor
     level: medium
     mitre_id: T1499
     mitre_name: Endpoint Denial of Service

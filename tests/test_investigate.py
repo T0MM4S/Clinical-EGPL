@@ -7,7 +7,8 @@ import pytest
 
 from src.audit import generate_synthetic_access_log, log_access_event, verify_audit_chain
 from src.detect import run_sigma_rules
-from src.investigate import build_incident
+from src.investigate import (CORRELATION_WINDOW_SECONDS, build_incident, build_incident_from_group,
+                             correlate_incidents)
 from src.rule_catalog import load_catalog
 
 RULES = str(Path(__file__).resolve().parent.parent / "detection-rules")
@@ -105,3 +106,115 @@ def test_chain_status_is_optional(tmp_path):
     generate_synthetic_access_log(str(p), 200, 42, breach_mode="insider")
     inc = build_incident(run_sigma_rules(str(p), RULES), events_of(p))
     assert inc["chain_status"] is None
+
+
+# ---- Phase 5: cross-plane correlation --------------------------------------------------------------------------
+
+BG = "Repeated Break-Glass Access By One Account"
+FREEZE = "Repeated Camera Freeze Suggests Replayed Feed"
+TAMPER_RULE = "Audit Log Chain Integrity Failure"
+OFF_WARD = "Off-Ward Access To Patient Monitoring Data"
+BULK = "Bulk Telemetry Exfiltration By One Account"
+
+
+def ev(event_id, stamp, actor="u-1", action="view_pose"):
+    return {"event_id": event_id, "timestamp": stamp, "actor_id": actor, "role": "nurse", "assigned_ward": "ICU",
+            "room_id": "ICU-01", "action": action, "resource": "pose:ICU-01"}
+
+
+def m(title, event_id):
+    return {"rule_title": title, "event_id": event_id, "matched": True}
+
+
+def test_correlate_merges_cross_plane_chain_within_window():
+    matches = [m(BG, "e1"), m(FREEZE, "e2"), m(TAMPER_RULE, "e3")]
+    events = [ev("e1", "2026-01-01T00:00:00Z"), ev("e2", "2026-01-01T00:01:00Z"), ev("e3", "2026-01-01T00:02:00Z")]
+    groups = correlate_incidents(matches, events, window_seconds=300)
+    assert len(groups) == 1
+    assert len(groups[0]) == 3
+
+
+def test_correlate_keeps_distant_matches_separate():
+    matches = [m(BG, "e1"), m(FREEZE, "e2")]
+    events = [ev("e1", "2026-01-01T00:00:00Z"), ev("e2", "2026-01-01T00:07:00Z")]
+    assert len(correlate_incidents(matches, events, window_seconds=300)) == 2
+
+
+def test_correlate_window_boundary_is_inclusive():
+    matches = [m(BG, "e1"), m(FREEZE, "e2")]
+    exact = [ev("e1", "2026-01-01T00:00:00Z"), ev("e2", "2026-01-01T00:05:00Z")]       # gap == 300 s: merges
+    over = [ev("e1", "2026-01-01T00:00:00Z"), ev("e2", "2026-01-01T00:05:01Z")]        # gap == 301 s: splits
+    assert len(correlate_incidents(matches, exact)) == 1
+    assert len(correlate_incidents(matches, over)) == 2
+    assert CORRELATION_WINDOW_SECONDS == 300
+    assert len(correlate_incidents(matches, over, window_seconds=301)) == 1           # configurable, not hidden
+
+
+def test_correlate_is_transitive_and_ignores_actor():
+    matches = [m(BG, "e1"), m(FREEZE, "e2"), m(TAMPER_RULE, "e3")]
+    events = [ev("e1", "2026-01-01T00:00:00Z", actor="u-1"), ev("e2", "2026-01-01T00:04:00Z", actor="sys-edge-01"),
+              ev("e3", "2026-01-01T00:08:00Z", actor="u-9")]     # e1 to e3 is 480 s, but each step is 240 s
+    assert [len(g) for g in correlate_incidents(matches, events)] == [3]
+
+
+def test_correlate_sorts_by_time_not_input_order_and_never_mutates_inputs():
+    matches = [m(TAMPER_RULE, "e3"), m(BG, "e1"), m(FREEZE, "e2")]
+    events = [ev("e3", "2026-01-01T00:02:00Z"), ev("e1", "2026-01-01T00:00:00Z"), ev("e2", "2026-01-01T00:01:00Z")]
+    before = copy.deepcopy((matches, events))
+    groups = correlate_incidents(matches, events)
+    assert [x["event_id"] for x in groups[0]] == ["e1", "e2", "e3"]
+    assert (matches, events) == before
+
+
+def test_correlate_places_synthetic_matches_by_their_own_timestamp_or_leaves_them_out():
+    events = [ev("e1", "2026-01-01T00:00:00Z")]
+    with_ts = {**m(TAMPER_RULE, "meta-tamper"), "timestamp": "2026-01-01T00:02:00Z"}
+    without = {**m(TAMPER_RULE, "meta-tamper"), "timestamp": None}
+    assert [len(g) for g in correlate_incidents([m(BG, "e1"), with_ts], events)] == [2]
+    groups = correlate_incidents([m(BG, "e1"), without], events)
+    assert [len(g) for g in groups] == [1]               # unplaceable: in no group
+
+
+def test_correlate_empty_and_single():
+    assert correlate_incidents([], []) == []
+    assert len(correlate_incidents([m(BG, "e1")], [ev("e1", "2026-01-01T00:00:00Z")])) == 1
+
+
+def test_build_incident_escalates_only_on_distinct_planes():
+    catalog = load_catalog()
+    events = [ev("e1", "2026-01-01T00:00:00Z"), ev("e2", "2026-01-01T00:01:00Z"), ev("e3", "2026-01-01T00:02:00Z")]
+    cross = build_incident_from_group([m(OFF_WARD, "e1"), m(FREEZE, "e2")], events, catalog)      # access + sensor
+    same = build_incident_from_group([m(OFF_WARD, "e1"), m(BULK, "e3")], events, catalog)         # access + access
+    assert cross["severity"] == "critical"
+    assert same["severity"] == "high"                  # the highest member level (bulk is high), not critical
+    assert same["severity"] == max((catalog[t]["level"] for t in (OFF_WARD, BULK)), key=LEVELS_ORDER.index)
+    assert [s["plane"] for s in cross["chain_stages"]] == ["access", "sensor"]
+    assert [s["plane"] for s in same["chain_stages"]] == ["access", "access"]
+
+
+LEVELS_ORDER = ("informational", "low", "medium", "high", "critical")
+
+
+def test_group_incident_keeps_build_incident_shape_and_adds_chain_stages_in_time_order():
+    catalog = load_catalog()
+    events = [ev("e1", "2026-01-01T00:00:00Z"), ev("e2", "2026-01-01T00:01:00Z")]
+    group = [m(FREEZE, "e2"), m(BG, "e1")]                           # deliberately out of order
+    inc = build_incident_from_group(group, events, catalog, chain_status={"valid": True})
+    plain = build_incident(group, events, {"valid": True})
+    assert list(inc)[:-1] == list(plain) and list(inc)[-1] == "chain_stages"
+    assert inc["incident_id"] == plain["incident_id"] and inc["chain_status"] == {"valid": True}
+    assert inc["chain_stages"] == [
+        {"rule_title": BG, "plane": "access", "event_id": "e1", "timestamp": "2026-01-01T00:00:00Z"},
+        {"rule_title": FREEZE, "plane": "sensor", "event_id": "e2", "timestamp": "2026-01-01T00:01:00Z"}]
+    assert plain["severity"] == "high"                                # build_incident itself is untouched
+
+
+def test_group_incident_rejects_unknown_rules_unplaceable_matches_and_empty_groups():
+    catalog = load_catalog()
+    events = [ev("e1", "2026-01-01T00:00:00Z")]
+    with pytest.raises(ValueError):
+        build_incident_from_group([], events, catalog)
+    with pytest.raises(ValueError, match="no timestamp"):
+        build_incident_from_group([{**m(TAMPER_RULE, "meta-tamper"), "timestamp": None}], events, catalog)
+    with pytest.raises(ValueError, match="catalog"):
+        build_incident_from_group([m("No Such Rule", "e1")], events, catalog)

@@ -1,4 +1,4 @@
-"""Regenerate the six scenario inputs under scenarios/<name>/ (all fabricated, deterministic).
+"""Regenerate the seven scenario inputs under scenarios/<name>/ (all fabricated, deterministic).
 
     python scenarios/build_scenarios.py            # rewrites scenarios/ in place
 
@@ -10,6 +10,8 @@ import random
 import sys
 from datetime import timedelta
 from pathlib import Path
+
+import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -24,6 +26,14 @@ from src.extract import key_frames, sensor_flags  # noqa: E402
 FPS = 10
 JITTER = 0.002          # a live camera never repeats a frame exactly; the fixtures' hold() segments do
 TRUNCATED_TAIL = 8      # records deleted from the end of log_truncation's log
+BREAK_GLASS_START = timedelta(hours=2, minutes=10)    # where generate_synthetic_access_log starts its attack
+BREAK_GLASS_SPACING = timedelta(minutes=3)            # ... and how far apart its overrides are
+CHAIN_STEP = timedelta(seconds=60)      # kill_chain: lead time from one stage to the next (well inside 300 s)
+
+
+def _break_glass_threshold() -> int:
+    docs = yaml.safe_load_all((ROOT / "detection-rules" / "break_glass_abuse.yml").read_text(encoding="utf-8"))
+    return int(next(d for d in docs if d and "correlation" in d)["correlation"]["condition"]["gte"])
 
 
 def live(frames, seed):
@@ -104,20 +114,36 @@ SCENARIOS = {
         "pose": frozen_feed_pose,
         "log": {"n_events": 60, "seed": 15, "breach_mode": "none", "alert_views": False, "sensor_events": True},
     },
+    "kill_chain": {
+        "title": "Three planes, one attack",
+        "description": "One account abuses the emergency override. Within minutes the camera feed freezes "
+                       "three times, hiding the room, and then a record in the audit log is edited to cover "
+                       "the trail. Each alert alone is serious; together they are one critical incident "
+                       "spanning access, sensor and integrity.",
+        "ground_truth_fall": True,
+        "pose": frozen_feed_pose,
+        "log": {"n_events": 60, "seed": 16, "breach_mode": "break_glass", "alert_views": False,
+                "sensor_events": True, "kill_chain": True},
+    },
 }
 
 
-def sensor_event_rows(pose_csv):
+def sensor_event_rows(pose_csv, start=None):
     """(event_id, action, resource, timestamp) for every anomaly sensor_flags() finds in a pose CSV.
 
     Detection runs at extract time on the same 4-decimal frame summary the 01_extract checkpoint stores;
-    the access log then carries the evidence inside the signed hash chain."""
+    the access log then carries the evidence inside the signed hash chain. `start` moves the whole run so its
+    first anomaly lands at that time (the relative spacing is kept); by default it is 09:00 plus the frame time."""
     flags = sensor_flags(key_frames(pose_csv))
+    episodes = [(kind, n, ep) for kind in ("camera_freeze", "visibility_collapse")
+                for n, ep in enumerate(flags[kind], start=1)]
+    shift = timedelta(0)
+    if start is not None and episodes:
+        shift = start - (BASE_DAY + timedelta(hours=9, seconds=min(ep["start_frame"] for _, _, ep in episodes) / FPS))
     rows = []
-    for kind in ("camera_freeze", "visibility_collapse"):
-        for n, ep in enumerate(flags[kind], start=1):
-            when = BASE_DAY + timedelta(hours=9, seconds=ep["start_frame"] / FPS)
-            rows.append((f"evt-sensor-{kind}-{n:02d}", kind, f"frames:{ep['start_frame']}-{ep['end_frame']}", when))
+    for kind, n, ep in episodes:
+        when = BASE_DAY + timedelta(hours=9, seconds=ep["start_frame"] / FPS) + shift
+        rows.append((f"evt-sensor-{kind}-{n:02d}", kind, f"frames:{ep['start_frame']}-{ep['end_frame']}", when))
     return rows
 
 
@@ -136,9 +162,27 @@ def build(out_dir) -> None:
                 resource = "alert:ICU-03-fall-0001" if action == "view_alert" else "pose:ICU-03"
                 log_access_event(str(log), f"evt-alert-view-{i + 1:03d}", "u-nurse-01", "nurse", "ICU", "ICU-03", action, resource, timestamp=when + timedelta(seconds=4 * i))
         if cfg.get("sensor_events"):
-            for event_id, action, resource, when in sensor_event_rows(d / "pose.csv"):
+            start = None
+            if cfg.get("kill_chain"):
+                # The rule fires on the override that reaches its threshold (read from the rule file), so the
+                # freezes begin one step after THAT event, and the stages follow each other.
+                trigger = BASE_DAY + BREAK_GLASS_START + BREAK_GLASS_SPACING * (_break_glass_threshold() - 1)
+                start = trigger + CHAIN_STEP
+            rows = sensor_event_rows(d / "pose.csv", start)
+            for event_id, action, resource, when in rows:
                 log_access_event(str(log), event_id, EDGE_ACTOR, EDGE_ROLE, SYSTEM_WARD, SYSTEM_ROOM, action,
                                  resource, timestamp=when)
+            if cfg.get("kill_chain"):
+                # Last stage: a record written two steps after the final freeze is edited on disk after it was
+                # hashed and signed, as a cover-up would. Its own content is ordinary; only the edit is the signal.
+                tail_at = rows[-1][3] + 2 * CHAIN_STEP
+                log_access_event(str(log), "evt-kill-chain-cover-up", "u-nurse-01", "nurse", "ICU", "ICU-03",
+                                 "view_pose", "pose:ICU-03", timestamp=tail_at)
+                lines = log.read_text(encoding="utf-8").splitlines()
+                last = json.loads(lines[-1])
+                last["actor_id"] = "u-forged-00"
+                lines[-1] = json.dumps(last)
+                log.write_text("".join(line + "\n" for line in lines), encoding="utf-8")
         if cfg.get("truncate_tail"):
             # The log is built whole, a signed checkpoint is taken from the INTACT log, and only then are the
             # last records deleted. That order is the point: a checkpoint is written while the log is still

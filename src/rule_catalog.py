@@ -5,7 +5,8 @@ import yaml
 
 CATALOG_PATH = Path(__file__).resolve().parent.parent / "docs" / "rule_catalog.yml"
 LEVELS = ("informational", "low", "medium", "high", "critical")
-_FIELDS = ("title", "file", "level", "mitre_id", "mitre_name", "action")
+_FIELDS = ("title", "file", "level", "plane", "mitre_id", "mitre_name", "action")
+PLANES = ("access", "sensor", "integrity")
 _OPTIONAL = ("atlas_id", "atlas_name")   # MITRE ATLAS mapping, present on sensor-plane rules only
 
 
@@ -20,6 +21,8 @@ def load_catalog(path=None) -> dict:
         missing = [f for f in _FIELDS if not str(entry.get(f, "")).strip()]
         if missing:
             raise ValueError(f"{path}: rule entry {entry.get('title')!r} is missing {missing}")
+        if entry["plane"] not in PLANES:
+            raise ValueError(f"{path}: rule entry {entry.get('title')!r} has plane {entry['plane']!r}; expected one of {PLANES}")
         if bool(entry.get("atlas_id")) != bool(entry.get("atlas_name")):
             raise ValueError(f"{path}: rule entry {entry.get('title')!r} needs both atlas_id and atlas_name or neither")
         out[entry["title"]] = dict(entry)

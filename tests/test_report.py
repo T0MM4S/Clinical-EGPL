@@ -29,9 +29,9 @@ def load(d, fname):
     return json.loads((d / fname).read_text())
 
 
-def test_scenarios_are_the_six_named_ones():
+def test_scenarios_are_the_seven_named_ones():
     assert tuple(SCENARIOS) == ("clean_catch", "adl_near_miss", "insider_breach", "audit_tamper",
-                                "log_truncation", "camera_freeze")
+                                "log_truncation", "camera_freeze", "kill_chain")
 
 
 @pytest.mark.parametrize("name", SCENARIOS)
@@ -246,3 +246,40 @@ def test_audit_tamper_is_anchored_but_the_chain_and_signatures_fail(tmp_path, ur
     assert chain["valid"] is False and chain["signatures_valid"] is False and chain["verified_count"] == 30
     incident = load(d, "05_detect.json")["incident"]
     assert incident["anchor_status"]["anchored"] is True and incident["chain_status"]["valid"] is False
+
+
+# ---- Phase 5: correlation in the detect checkpoint -----------------------------------------------------------
+
+CPS = ROOT / "checkpoints"
+OLD_SCENARIOS = ("clean_catch", "adl_near_miss", "insider_breach", "audit_tamper", "log_truncation", "camera_freeze")
+
+
+def test_only_kill_chain_has_correlated_incidents():
+    for name in OLD_SCENARIOS:
+        assert "correlated_incidents" not in load(CPS / name, "05_detect.json"), name
+    assert "correlated_incidents" in load(CPS / "kill_chain", "05_detect.json")
+
+
+def test_kill_chain_is_one_critical_incident_across_three_planes_in_time_order():
+    det = load(CPS / "kill_chain", "05_detect.json")
+    assert list(det)[list(det).index("incident") + 1] == "correlated_incidents"
+    (inc,) = det["correlated_incidents"]
+    assert inc["severity"] == "critical"
+    stages = inc["chain_stages"]
+    assert [s["plane"] for s in stages] == ["access", "sensor", "integrity"]
+    stamps = [s["timestamp"] for s in stages]
+    assert stamps == sorted(stamps)
+    assert all((b - a).total_seconds() <= 300 for a, b in zip(map(_dt, stamps), map(_dt, stamps[1:])))
+    assert {s["rule_title"] for s in stages} == {m["rule_title"] for m in det["matches"]}
+
+
+def test_the_exported_synthetic_match_keeps_its_null_timestamp():
+    det = load(CPS / "kill_chain", "05_detect.json")
+    (syn,) = [m for m in det["matches"] if m["synthetic"]]
+    assert syn["timestamp"] is None          # only the correlation step stamps a copy
+    assert det["incident"]["severity"] == "critical"
+
+
+def _dt(stamp):
+    from datetime import datetime
+    return datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ")

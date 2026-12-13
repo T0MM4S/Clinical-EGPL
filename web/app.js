@@ -456,6 +456,13 @@
     var acts = el("ul"); inc.recommendedActions.forEach(function (a) { acts.appendChild(el("li", "", a)); }); card.appendChild(acts);
     if (inc.affectedActors.length) card.appendChild(el("p", "muted small", "Accounts involved: " + inc.affectedActors.join(", ")));
     if (inc.chainStatus && inc.chainStatus.valid === false) card.appendChild(el("p", "muted small", "Chain broke at event " + inc.chainStatus.broken_at_event_id + " after " + inc.chainStatus.verified_count + " good records."));
+    (inc.correlated || []).forEach(function (c) {
+      var chain = el("div", "chain"); chain.setAttribute("aria-label", "Correlated attack chain");
+      chain.appendChild(el("h3", "", "Correlated chain: " + c.severity + " (" + c.id + ")"));
+      var ol = el("ol");
+      c.stages.forEach(function (s) { ol.appendChild(el("li", "", s.timestamp.slice(11, 19) + "  " + s.plane + ": " + s.rule_title)); });
+      chain.appendChild(ol); card.appendChild(chain);
+    });
     var tl = el("div", "tl"); tl.setAttribute("aria-label", "Incident timeline");
     inc.timeline.forEach(function (t) {
       tl.appendChild(el("div", "", t.synthetic ? "synthetic event: chain integrity failure"

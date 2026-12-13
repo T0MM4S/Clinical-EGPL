@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import Chain from "../../web/chain.js";
 import { loadEmbeddedCheckpoint, loadEmbeddedFixture, loadEmbeddedScenario, loadSigningBlock } from "./helpers.mjs";
 
-const SCENARIOS = ["clean_catch", "adl_near_miss", "insider_breach", "audit_tamper", "log_truncation", "camera_freeze"];
+const SCENARIOS = ["clean_catch", "adl_near_miss", "insider_breach", "audit_tamper", "log_truncation", "camera_freeze", "kill_chain"];
 const signer = await Chain.importSigner(loadSigningBlock());
 const expectedOf = (name) => {
   const hc = loadEmbeddedScenario(name)["04_audit"].hash_chain;
@@ -164,7 +164,7 @@ test("importSigner builds a verify-only P-256 key for the dev key id", () => {
   assert.equal(signer.publicKey.algorithm.namedCurve, "P-256");
 });
 
-test("the five intact scenarios verify fully; audit_tamper fails on hashes and signatures only", async () => {
+test("the five intact scenarios verify fully; audit_tamper and kill_chain fail on hashes and signatures only", async () => {
   for (const name of SCENARIOS) {
     const r = await verify(eventsOf(name));
     if (name === "audit_tamper") {
@@ -172,6 +172,13 @@ test("the five intact scenarios verify fully; audit_tamper fails on hashes and s
       assert.equal(r.seqOk, true);
       assert.equal(r.signaturesValid, false);
       assert.equal(r.verifiedCount, 30);
+    } else if (name === "kill_chain") {            // the edited record is the LAST one (index 63 of 64)
+      assert.equal(r.valid, false);
+      assert.equal(r.seqOk, true);
+      assert.equal(r.signaturesValid, false);
+      assert.equal(r.verifiedCount, 63);
+      assert.equal(r.brokenAtEventId, "evt-kill-chain-cover-up");
+      assert.equal(r.firstBadSignatureEventId, "evt-kill-chain-cover-up");
     } else assert.deepEqual({ ...r, verifiedCount: 0, brokenAtEventId: null }, { ...SIX_OK, verifiedCount: 0, brokenAtEventId: null });
   }
 });

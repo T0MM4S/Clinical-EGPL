@@ -1,0 +1,8 @@
+{
+  "name": "kill_chain",
+  "title": "Three planes, one attack",
+  "description": "One account abuses the emergency override. Within minutes the camera feed freezes three times, hiding the room, and then a record in the audit log is edited to cover the trail. Each alert alone is serious; together they are one critical incident spanning access, sensor and integrity.",
+  "ground_truth_fall": true,
+  "fps": 10,
+  "data_source": "synthetic_pose_fixture"
+}

@@ -1,0 +1,30 @@
+{
+  "stage": "report",
+  "scenario": "kill_chain",
+  "title": "Three planes, one attack",
+  "description": "One account abuses the emergency override. Within minutes the camera feed freezes three times, hiding the room, and then a record in the audit log is edited to cover the trail. Each alert alone is serious; together they are one critical incident spanning access, sensor and integrity.",
+  "headline": "No fall flagged; 3 security rule matches (Repeated Break-Glass Access By One Account x1, Repeated Camera Freeze Suggests Replayed Feed x1, Audit Log Chain Integrity Failure x1).",
+  "summary": {
+    "fall_decision": "no_fall",
+    "ground_truth_fall": true,
+    "access_events": 64,
+    "security_verdict": "alert",
+    "security_matches": 3,
+    "incident_severity": "critical",
+    "raw_frames_persisted": 0
+  },
+  "caveats": [
+    "All data is synthetic: stick-figure pose fixtures and fabricated access logs. Nothing here was measured on real people, real video or real patients.",
+    "Each scenario evaluates one clip. That illustrates the pipeline stage; it is not a detector accuracy claim.",
+    "false_alarms_per_hour is false alarms per hour of the footage supplied. It is not a clinical per-patient-day rate.",
+    "The Sigma rules are tested on logs this lab generated itself. That shows the rule logic works, not real-world coverage.",
+    "The bulk-exfiltration rule counts alert and pose views together with a threshold calibrated on this lab's own synthetic traffic; a slow pull that stays under the threshold would not be caught.",
+    "The audit chain detects edited, reordered or interior-deleted records, and its ECDSA signatures stop a rewrite that recomputes the hashes. The signing key is a committed INSECURE development key, so the signatures show integrity only against parties without key access. The chain alone cannot see deletion of the final records; only the signed external checkpoint can.",
+    "This is a demonstration of method, not an assessment of any company's systems."
+  ],
+  "reproduce": [
+    "pip install -r requirements.txt",
+    "pytest -v",
+    "python -m src.report"
+  ]
+}

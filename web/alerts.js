@@ -60,6 +60,14 @@
         chainStatus: inc.chain_status == null ? null : copy(inc.chain_status),
         rules: copy(inc.rules),
       };
+      // Phase 5: chains that span more than one plane. Present only in scenarios that have one.
+      if (detectDoc.correlated_incidents !== undefined) {
+        need(Array.isArray(detectDoc.correlated_incidents), "detectDoc.correlated_incidents must be an array");
+        incident.correlated = detectDoc.correlated_incidents.map(function (c) {
+          need(isObj(c) && Array.isArray(c.chain_stages), "each correlated incident needs a chain_stages array");
+          return { id: c.incident_id, severity: c.severity, stages: copy(c.chain_stages) };
+        });
+      }
     }
     return { ruleRows: ruleRows, incident: incident };
   }
