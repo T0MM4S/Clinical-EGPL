@@ -221,7 +221,7 @@ def build_bundle(checkpoints_dir, output_path, template_path=None) -> None:
         raise ValueError(f"template must contain exactly one {MARKER} marker")
     block = f'<script id="bundle-data" type="application/json">{_embed(bundle)}</script>'
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(_with_csp(template.replace(MARKER, block)), encoding="utf-8")
+    output_path.write_text(_with_csp(template.replace(MARKER, block)), encoding="utf-8", newline="\n")
 
 
 def main(argv=None) -> None:

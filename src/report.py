@@ -50,7 +50,7 @@ CAVEATS = [
 
 
 def _write(path: Path, doc: dict) -> None:
-    path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+    path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def _thresholds() -> dict:
@@ -108,7 +108,7 @@ def _evaluate_doc(name, meta, predicted, duration_s, tracking_uri) -> dict:
 
 
 def _read_log(path: Path) -> list:
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def _audit_doc(name, events: list, chain_status: dict, anchor_status: dict | None = None) -> dict:
@@ -241,7 +241,7 @@ def export_checkpoints(scenario_name: str, output_dir: str, scenarios_dir=None, 
         if not p.is_file():
             raise FileNotFoundError(f"scenario input missing: {p}")
 
-    meta = json.loads(paths["meta"].read_text())
+    meta = json.loads(paths["meta"].read_text(encoding="utf-8"))
     fps = float(meta["fps"])
     extract = _extract_doc(scenario_name, paths["pose"], fps, meta["data_source"])
     classify_doc, predicted = _classify_doc(scenario_name, paths["pose"], fps)

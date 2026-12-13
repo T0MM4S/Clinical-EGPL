@@ -184,7 +184,7 @@ def log_access_event(log_path, event_id, actor_id, role, assigned_ward, room_id,
     prev, last_seq = _tail_state(path)
     record = _build_record(prev, event_id, timestamp, actor_id, role, assigned_ward, room_id, action,
                            resource, incident_id, seq=last_seq + 1)
-    with open(path, "a", encoding="utf-8") as f:
+    with open(path, "a", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(record) + "\n")
 
 
@@ -333,7 +333,7 @@ def generate_synthetic_access_log(log_path, n_events, seed, breach_mode="none") 
     prev, last_when = GENESIS_HASH, BASE_DAY
     tamper_at = n_events // 2 if breach_mode == "audit_tamper" else None
     real = iter(events)
-    with open(Path(log_path), "w", encoding="utf-8") as f:
+    with open(Path(log_path), "w", encoding="utf-8", newline="\n") as f:
         for i in range(n_events):
             seq = i + 1
             event_id = str(uuid.UUID(int=rng.getrandbits(128), version=4))

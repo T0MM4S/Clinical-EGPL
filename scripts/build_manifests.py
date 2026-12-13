@@ -17,7 +17,7 @@ from src.manifest import write_manifests  # noqa: E402
 
 def main() -> None:
     for name, text in write_manifests(ROOT).items():
-        (ROOT / name).write_text(text, encoding="utf-8")
+        (ROOT / name).write_text(text, encoding="utf-8", newline="\n")
         print(f"wrote {name}")
 
 

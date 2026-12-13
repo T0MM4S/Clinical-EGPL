@@ -182,7 +182,7 @@ def build(out_dir) -> None:
                 last = json.loads(lines[-1])
                 last["actor_id"] = "u-forged-00"
                 lines[-1] = json.dumps(last)
-                log.write_text("".join(line + "\n" for line in lines), encoding="utf-8")
+                log.write_text("".join(line + "\n" for line in lines), encoding="utf-8", newline="\n")
         if cfg.get("truncate_tail"):
             # The log is built whole, a signed checkpoint is taken from the INTACT log, and only then are the
             # last records deleted. That order is the point: a checkpoint is written while the log is still
@@ -191,7 +191,7 @@ def build(out_dir) -> None:
             # verify_audit_chain alone reports valid=True here. Only the checkpoint catches the deletion.
             write_chain_checkpoint(str(log), str(d))
             kept = log.read_text(encoding="utf-8").splitlines()[:-cfg["truncate_tail"]]
-            log.write_text("".join(line + "\n" for line in kept), encoding="utf-8")
+            log.write_text("".join(line + "\n" for line in kept), encoding="utf-8", newline="\n")
         meta = {
             "name": name,
             "title": spec["title"],
@@ -200,7 +200,7 @@ def build(out_dir) -> None:
             "fps": FPS,
             "data_source": "synthetic_pose_fixture",
         }
-        (d / "scenario.json").write_text(json.dumps(meta, indent=2) + "\n")
+        (d / "scenario.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

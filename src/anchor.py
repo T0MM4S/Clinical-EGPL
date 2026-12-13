@@ -95,7 +95,7 @@ def write_chain_checkpoint(log_path, out_dir, signer=None) -> dict:
     }
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    (out / CHECKPOINT_NAME).write_text(json.dumps(checkpoint, indent=2) + "\n", encoding="utf-8")
+    (out / CHECKPOINT_NAME).write_text(json.dumps(checkpoint, indent=2) + "\n", encoding="utf-8", newline="\n")
     return checkpoint
 
 
