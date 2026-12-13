@@ -118,6 +118,18 @@ attacker would behave, and no threshold was changed in response: tuning to the f
 
 ## Out of scope
 
-- Real key management, attribute-based access control, crypto-shredding, SBOM or provenance attestation, and any
-  real backend, endpoint or database. Those need real data and belong to a productization phase.
+- Real key management, attribute-based access control, and any real backend, endpoint or database. Those need real
+  data and belong to a productization phase.
+- **Key rotation with a revocation window.** The verifier accepts a *set* of key ids (`trust/key_ids.json`, read by
+  `src/manifest.py`) as a deliberate, cheap compromise. Runbook note: to rotate, generate the new key pair, add its
+  key id to `trusted_key_ids`, re-run `scripts/build_manifests.py` so the manifests are signed with it, and remove the
+  old id once nothing signed with it remains. No expiry, validity period or revocation-window logic exists: an id in the
+  set is trusted until someone edits the file, and the audit chain's `key_id` is not checked against that set at all.
+- **Crypto-shredding and envelope encryption.** Out of scope on purpose. The access log is integrity-protected and
+  tamper-evident; it is not confidentiality-protected and has never been encrypted at rest. A confidentiality-erasure
+  mechanism (destroying a data key to make records unreadable) does not address this system's stated threat model, and
+  deleting records would be exactly the tamper the hash chain and the anchor exist to expose.
+- Provenance attestation (SLSA-style build provenance). Phase 5 added a CycloneDX SBOM of the direct dependency pins as a
+  CI build artifact and signed manifests for the model and the rule pack, but nothing attests *who built* a release or
+  from which source revision.
 - Multi-writer locking and calibration on real traffic.

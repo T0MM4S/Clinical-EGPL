@@ -11,6 +11,18 @@ Six checkpoints per scenario: extract (pose landmarks, no raw video stored), cla
 their exported checkpoints in `checkpoints/`: `clean_catch`, `adl_near_miss`, `insider_breach`, `audit_tamper`,
 `log_truncation`, `camera_freeze` and `kill_chain`.
 
+Detections are tagged with a plane (access, sensor or integrity). Matches that follow one another within 300 seconds
+are grouped, and a group that spans two or more planes becomes a **correlated, critical incident** with its stages in
+time order. `kill_chain` shows one: emergency-override abuse, then a frozen camera, then an edited log record.
+
+Supply chain: the pose model and the Sigma rule pack each have a manifest (`model_manifest.json`,
+`rulepack_manifest.json`) signed with the same dev key and checked before the file is loaded; a swapped file, or a
+swapped file with a rewritten hash, fails closed. CI also writes a CycloneDX SBOM of the direct dependency pins.
+
+The web page carries a Content-Security-Policy `<meta>` tag built with each page build: everything is blocked except
+the page's own local files, with `'self'` kept for them, hashes for any future inline block, and no `unsafe-inline` or
+`unsafe-eval`. The page builds its text with element creation, never `innerHTML` on data.
+
 Signing caveat: audit records and checkpoints are signed with an **INSECURE** dev key whose private half is committed
 in `keys/dev/`, so the signatures prove the plumbing works, not who wrote a log.
 
@@ -40,5 +52,6 @@ node --test tests/web/test_*.mjs
 - `docs/PHASE2.md` hardening: model pinning, audit chain, rules, incidents, CI
 - `docs/PHASE3.md` the web demo, serving, hash parity
 - `docs/PHASE4.md` signed records, the anchor, sensor detections, six scenarios (`kill_chain` is the seventh, added in Phase 5), rulings
+- `docs/PHASE5.md` correlation, evasion testing, signed manifests, CSP, rulings
 - `keys/dev/INSECURE-DEV-KEYS.md` why the dev key is public
 - `docs/THREAT_MODEL.md`
