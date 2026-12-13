@@ -1,4 +1,7 @@
 """Phase 3 Task 1: bundling real checkpoint JSON into the static demo page."""
+import base64
+import glob
+import hashlib
 import json
 import re
 import shutil
@@ -10,7 +13,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from build_web_demo import SCENARIOS, STAGES, build_bundle  # noqa: E402
+from build_web_demo import SCENARIOS, STAGES, build_bundle, compute_csp_hashes  # noqa: E402
 
 CHECKPOINTS = ROOT / "checkpoints"
 BLOCK = re.compile(r'<script id="bundle-data" type="application/json">(.*?)</script>', re.S)
@@ -147,7 +150,7 @@ def test_script_close_tags_and_line_separators_in_data_cannot_break_the_block(cp
 
 def test_custom_template_gets_the_block_at_its_marker(tmp_path):
     tpl = tmp_path / "t.html"
-    tpl.write_text("<!doctype html><title>t</title><main>hi</main>\n<!--BUNDLE_DATA-->\n<p>end</p>", encoding="utf-8")
+    tpl.write_text("<!doctype html><meta charset=\"utf-8\"><title>t</title><main>hi</main>\n<!--BUNDLE_DATA-->\n<p>end</p>", encoding="utf-8")
     out = tmp_path / "o.html"
     build_bundle(str(CHECKPOINTS), str(out), template_path=str(tpl))
     html = out.read_text(encoding="utf-8")
@@ -181,3 +184,142 @@ def test_parity_fixture_hash_is_python_computed(tmp_path):
     assert fx["record_hash"] == _record_hash(rec, rec["prev_hash"])
     blob = "".join(v for v in rec.values() if isinstance(v, str))
     assert any(c in blob for c in ('"', "\\", "\n", "\U0001F600")) and any(ord(c) > 127 for c in blob)
+
+
+# ---- Phase 5 Task 4: Content-Security-Policy ---------------------------------------------------------------------
+
+def _b64(text: str) -> str:
+    return "sha256-" + base64.b64encode(hashlib.sha256(text.encode("utf-8")).digest()).decode()
+
+
+def test_compute_csp_hashes_matches_manual_sha256():
+    hashes = compute_csp_hashes("<html><script>console.log('hi')</script></html>")
+    assert hashes["script-src"] == [_b64("console.log('hi')")]
+    assert hashes["style-src"] == []
+
+
+def test_compute_csp_hashes_skips_json_and_src_scripts_and_hashes_inline_style():
+    html = (
+        '<style> body { color: red }\n</style>'
+        '<script id="bundle-data" type="application/json">{"a":1}</script>'
+        '<script src="app.js"></script>'
+        '<script type="module">import x from "./x.js";</script>'
+        '<script type="text/javascript"> var a = 1; </script>'
+        '<script type="">var empty = 1;</script>'
+        '<script type="importmap">{"imports":{}}</script>'
+        '<script type="application/ld+json">{}</script>'
+    )
+    h = compute_csp_hashes(html)
+    assert h["style-src"] == [_b64(" body { color: red }\n")]                   # exact text, no trimming
+    assert h["script-src"] == [_b64('import x from "./x.js";'), _b64(" var a = 1; "), _b64("var empty = 1;")]
+
+
+def test_compute_csp_hashes_with_nothing_inline_is_empty():
+    assert compute_csp_hashes('<script src="a.js"></script><link rel="stylesheet" href="s.css">') == {
+        "script-src": [], "style-src": []}
+
+
+def test_compute_csp_hashes_hashes_utf8_bytes_of_non_ascii_text():
+    assert compute_csp_hashes("<script>var s = 'caf\u00e9 \u4e2d';</script>")["script-src"] == [_b64("var s = 'caf\u00e9 \u4e2d';")]
+
+
+CSP_META = re.compile(r'<meta http-equiv="Content-Security-Policy" content="([^"]*)">')
+
+
+def extract_csp_meta_hashes(html: str) -> dict:
+    (policy,) = CSP_META.findall(html)
+    out = {}
+    for directive in policy.split(";"):
+        name, *values = directive.split()
+        if name in ("script-src", "style-src"):
+            out[name] = [v.strip("'") for v in values if v.startswith("'sha256-")]
+    return out
+
+
+def test_built_bundle_csp_hashes_match_its_own_content(tmp_path):
+    output = tmp_path / "index.html"
+    build_bundle(str(CHECKPOINTS), str(output))
+    html = output.read_text(encoding="utf-8")
+    assert extract_csp_meta_hashes(html) == compute_csp_hashes(html)
+
+
+def test_built_bundle_csp_directives_are_the_locked_set_with_self_kept(tmp_path):
+    output = tmp_path / "index.html"
+    build_bundle(str(CHECKPOINTS), str(output))
+    html = output.read_text(encoding="utf-8")
+    (policy,) = CSP_META.findall(html)
+    assert policy == ("default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; "
+                      "object-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'")
+    assert "unsafe-inline" not in html and "unsafe-eval" not in html
+    assert html.index('<meta charset="utf-8">') < html.index("Content-Security-Policy") < html.index("<link")
+    assert html.index("Content-Security-Policy") < html.index("<script")
+
+
+def test_a_future_inline_script_would_be_hashed_into_the_policy(tmp_path):
+    tpl = tmp_path / "t.html"
+    tpl.write_text('<!doctype html><html><head><meta charset="utf-8"></head><body>'
+                   '<script>window.x = 1;</script><!--BUNDLE_DATA--></body></html>', encoding="utf-8")
+    output = tmp_path / "index.html"
+    build_bundle(str(CHECKPOINTS), str(output), str(tpl))
+    html = output.read_text(encoding="utf-8")
+    assert extract_csp_meta_hashes(html)["script-src"] == [_b64("window.x = 1;")]
+    assert f"script-src 'self' '{_b64('window.x = 1;')}'" in html
+    assert extract_csp_meta_hashes(html) == compute_csp_hashes(html)       # the data block is not hashed
+
+
+def test_a_template_without_a_charset_meta_is_refused(tmp_path):
+    tpl = tmp_path / "t.html"
+    tpl.write_text("<!doctype html><html><head></head><body><!--BUNDLE_DATA--></body></html>", encoding="utf-8")
+    with pytest.raises(ValueError, match="charset"):
+        build_bundle(str(CHECKPOINTS), str(tmp_path / "o.html"), str(tpl))
+    assert not (tmp_path / "o.html").exists()
+
+
+def test_committed_index_html_is_a_fresh_build(tmp_path):
+    output = tmp_path / "index.html"
+    build_bundle(str(CHECKPOINTS), str(output))
+    assert output.read_text(encoding="utf-8") == (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+
+
+# ---- Phase 5 Task 4: no unsafe sinks, no inline handlers ---------------------------------------------------------
+
+def test_no_unsafe_innerhtml_in_web_js():
+    paths = sorted(glob.glob(str(ROOT / "web" / "*.js")))
+    assert paths
+    for path in paths:
+        src = Path(path).read_text(encoding="utf-8")
+        # allowed right-hand sides: the empty string, or one plain string literal with no concatenation
+        unsafe = [m for m in re.finditer(r"\.innerHTML\s*\+?=(?!=)\s*(.*?);", src, re.S)
+                  if not re.fullmatch(r"""(""|''|"[^"+\\]*"|'[^'+\\]*')""", m.group(1).strip())]
+        assert not unsafe, f"{path} has an unsafe innerHTML assignment"
+        for banned in ("insertAdjacentHTML", "outerHTML", "document.write", "eval(", "new Function"):
+            assert banned not in src, f"{path} uses {banned}"
+
+
+def test_web_js_builds_no_markup_with_inline_handlers_style_attributes_or_javascript_urls():
+    for path in sorted(glob.glob(str(ROOT / "web" / "*.js"))):
+        src = Path(path).read_text(encoding="utf-8")
+        assert not re.search(r"""setAttribute\(\s*["']style["']""", src), path
+        assert not re.search(r"""<[a-zA-Z][^>"']*\bstyle\s*=""", src), path
+        assert not re.search(r"""<[a-zA-Z][^>"']*\bon[a-z]+\s*=""", src), path
+        assert "javascript:" not in src.lower(), path
+
+
+def _outside_bundle_data(html: str) -> str:
+    return BLOCK.sub("", html)
+
+
+def test_template_and_built_page_have_no_inline_handlers_or_javascript_urls(tmp_path):
+    built = tmp_path / "index.html"
+    build_bundle(str(CHECKPOINTS), str(built))
+    for text in (( ROOT / "web" / "template.html").read_text(encoding="utf-8"),
+                 _outside_bundle_data(built.read_text(encoding="utf-8"))):
+        assert not re.search(r"<[^>]*\son[a-z]+\s*=", text, re.I)
+        assert "javascript:" not in text.lower()
+        assert not re.search(r"<[^>]*\sstyle\s*=", text, re.I)
+
+
+def test_the_unsafe_innerhtml_check_would_catch_a_real_sink():
+    bad = 'ui.caption.innerHTML = "<p>" + esc(x) + "</p>";'
+    m = re.search(r"\.innerHTML\s*\+?=(?!=)\s*(.*?);", bad, re.S)
+    assert m and not re.fullmatch(r"""(""|''|"[^"+\\]*"|'[^'+\\]*')""", m.group(1).strip())

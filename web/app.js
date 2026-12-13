@@ -15,9 +15,6 @@
   function $(id) { return document.getElementById(id); }
   var mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   function reduced() { return mqReduce.matches; }
-  function esc(s) {
-    return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
-  }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -182,51 +179,68 @@
     return cur;
   }
 
+  // Caption blocks are built with element creation and textContent only: no data ever reaches a markup parser.
+  function fact(cls, value, label) {
+    var f = el("div", "fact" + (cls ? " " + cls : ""));
+    f.appendChild(el("b", "", String(value)));
+    f.appendChild(el("span", "", label));
+    return f;
+  }
+  function facts(list) {
+    var box = el("div", "facts");
+    list.forEach(function (f) { box.appendChild(fact(f[0], f[1], f[2])); });
+    return box;
+  }
+
   function renderCaption(animate) {
-    var d = data, s = st.stage, h = "";
+    var d = data, s = st.stage, nodes = [];
     if (s === 1) {
       var e = d["01_extract"];
-      h = "<h2>Extract: keep the pose, drop the picture</h2>" +
-        "<p>" + esc(e.privacy_note) + "</p>" +
-        "<div class='facts'><div class='fact'><b>" + e.n_frames + "</b><span>frames at " + e.fps + " fps (" + num(e.duration_s, 1) + " s)</span></div>" +
-        "<div class='fact good'><b>" + e.raw_frames_persisted + "</b><span>video frames kept</span></div>" +
-        "<div class='fact'><b>" + num(e.mean_visibility) + "</b><span>mean landmark visibility</span></div></div>";
+      nodes.push(el("h2", "", "Extract: keep the pose, drop the picture"), el("p", "", e.privacy_note),
+        facts([["", e.n_frames, "frames at " + e.fps + " fps (" + num(e.duration_s, 1) + " s)"],
+               ["good", e.raw_frames_persisted, "video frames kept"],
+               ["", num(e.mean_visibility), "mean landmark visibility"]]));
     } else if (s === 2) {
       var c = d["02_classify"], fell = c.decision === "fall";
-      h = "<h2>Classify: " + (fell ? "a fall at " + num(c.first_fall_time_s, 1) + " s" : "no fall") + "</h2>" +
-        "<p>Method: " + esc(c.method) + ". The score reaches 1.0 only when a fast hip drop is followed by a torso that stays near horizontal.</p>" +
-        "<div class='facts'><div class='fact " + (fell ? "bad" : "good") + "'><b>" + esc(c.decision.replace("_", " ")) + "</b><span>decision</span></div>" +
-        "<div class='fact'><b>" + num(c.peak_score) + "</b><span>peak score</span></div>" +
-        "<div class='fact'><b>" + c.thresholds.drop_velocity + "</b><span>drop speed threshold (image heights per second)</span></div></div>";
+      nodes.push(el("h2", "", "Classify: " + (fell ? "a fall at " + num(c.first_fall_time_s, 1) + " s" : "no fall")),
+        el("p", "", "Method: " + c.method + ". The score reaches 1.0 only when a fast hip drop is followed by a torso that stays near horizontal."),
+        facts([[fell ? "bad" : "good", c.decision.replace("_", " "), "decision"],
+               ["", num(c.peak_score), "peak score"],
+               ["", c.thresholds.drop_velocity, "drop speed threshold (image heights per second)"]]));
     } else if (s === 3) {
       var v = d["03_evaluate"];
-      h = "<h2>Evaluate: one clip scored against its label</h2>" +
-        "<div class='facts'><div class='fact good'><b>" + v.tp + "</b><span>true positives</span></div><div class='fact bad'><b>" + v.fp + "</b><span>false positives</span></div>" +
-        "<div class='fact good'><b>" + v.tn + "</b><span>true negatives</span></div><div class='fact bad'><b>" + v.fn + "</b><span>false negatives</span></div>" +
-        "<div class='fact'><b>" + num(v.sensitivity) + "</b><span>sensitivity</span></div><div class='fact'><b>" + num(v.specificity) + "</b><span>specificity</span></div></div>" +
-        "<p class='muted small'>" + esc(v.caveat) + "</p>";
+      nodes.push(el("h2", "", "Evaluate: one clip scored against its label"),
+        facts([["good", v.tp, "true positives"], ["bad", v.fp, "false positives"], ["good", v.tn, "true negatives"],
+               ["bad", v.fn, "false negatives"], ["", num(v.sensitivity), "sensitivity"], ["", num(v.specificity), "specificity"]]),
+        el("p", "muted small", v.caveat));
     } else if (s === 4) {
       var a = d["04_audit"], hc = a.hash_chain;
-      var acts = Object.keys(a.by_action).map(function (k) { return "<span class='chip'>" + esc(k) + " " + a.by_action[k] + "</span>"; }).join("");
-      h = "<h2>Audit: every view of an alert or pose is logged</h2>" +
-        "<p>Each record's hash covers the one before it, so the log can show it was edited. When this page was built, the Python check said the chain is " +
-        (hc.valid ? "<b class='match-ok'>valid</b>" : "<b class='match-bad'>broken at event " + esc(hc.broken_at_event_id) + "</b>") + ".</p>" +
-        "<div class='facts'><div class='fact'><b>" + a.n_events + "</b><span>access events</span></div><div class='fact'><b>" + a.n_actors + "</b><span>accounts</span></div>" +
-        "<div class='fact good'><b>" + a.raw_video_resources + "</b><span>raw video resources</span></div></div><div class='chiprow'>" + acts + "</div>";
+      var verdict = el("p", "");
+      verdict.appendChild(document.createTextNode("Each record's hash covers the one before it, so the log can show it was edited. When this page was built, the Python check said the chain is "));
+      verdict.appendChild(hc.valid ? el("b", "match-ok", "valid") : el("b", "match-bad", "broken at event " + hc.broken_at_event_id));
+      verdict.appendChild(document.createTextNode("."));
+      var chips = el("div", "chiprow");
+      Object.keys(a.by_action).forEach(function (k) { chips.appendChild(el("span", "chip", k + " " + a.by_action[k])); });
+      nodes.push(el("h2", "", "Audit: every view of an alert or pose is logged"), verdict,
+        facts([["", a.n_events, "access events"], ["", a.n_actors, "accounts"], ["good", a.raw_video_resources, "raw video resources"]]), chips);
     } else if (s === 5) {
       var dt = d["05_detect"], by = Object.keys(dt.matches_by_rule);
-      h = "<h2>Detect: " + (dt.verdict === "alert" ? "rules fired" : "nothing to flag") + "</h2>" +
-        "<p>Sigma rules ran over the access log with " + esc(dt.engine) + ". " + (by.length ? "Matches: " + by.map(function (k) { return esc(k) + " (" + dt.matches_by_rule[k] + ")"; }).join(", ") + "." : "No rule matched.") + "</p>" +
-        "<div class='facts'><div class='fact " + (dt.n_matches ? "bad" : "good") + "'><b>" + dt.n_matches + "</b><span>rule matches</span></div></div>";
+      nodes.push(el("h2", "", "Detect: " + (dt.verdict === "alert" ? "rules fired" : "nothing to flag")),
+        el("p", "", "Sigma rules ran over the access log with " + dt.engine + ". " +
+          (by.length ? "Matches: " + by.map(function (k) { return k + " (" + dt.matches_by_rule[k] + ")"; }).join(", ") + "." : "No rule matched.")),
+        facts([[dt.n_matches ? "bad" : "good", dt.n_matches, "rule matches"]]));
     } else {
       var r = d["06_report"];
-      h = "<h2>Report</h2><p class='headline'>" + esc(r.headline) + "</p>" +
-        "<div class='facts'><div class='fact'><b>" + r.summary.access_events + "</b><span>access events</span></div>" +
-        "<div class='fact " + (r.summary.security_matches ? "bad" : "good") + "'><b>" + r.summary.security_matches + "</b><span>security matches</span></div>" +
-        "<div class='fact good'><b>" + r.summary.raw_frames_persisted + "</b><span>video frames kept</span></div></div>" +
-        "<details><summary>What this does not show</summary><ul>" + r.caveats.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul></details>";
+      var more = el("details"), ul = el("ul");
+      more.appendChild(el("summary", "", "What this does not show"));
+      r.caveats.forEach(function (cv) { ul.appendChild(el("li", "", cv)); });
+      more.appendChild(ul);
+      nodes.push(el("h2", "", "Report"), el("p", "headline", r.headline),
+        facts([["", r.summary.access_events, "access events"], [r.summary.security_matches ? "bad" : "good", r.summary.security_matches, "security matches"],
+               ["good", r.summary.raw_frames_persisted, "video frames kept"]]), more);
     }
-    ui.caption.innerHTML = h;
+    ui.caption.textContent = "";
+    nodes.forEach(function (n) { ui.caption.appendChild(n); });
     if (animate && !reduced()) { ui.caption.classList.remove("swap"); void ui.caption.offsetWidth; ui.caption.classList.add("swap"); }
   }
 
@@ -410,15 +424,23 @@
 
   function showDetail() {
     var id = hoverId || selectedId, token = ++detailToken;
-    if (!id) { ui.detail.innerHTML = "<p class='muted'>Hover over or select a block to see the whole record and check its hash.</p>"; return; }
+    function note(text) { ui.detail.textContent = ""; ui.detail.appendChild(el("p", "muted", text)); }
+    if (!id) { note("Hover over or select a block to see the whole record and check its hash."); return; }
     var i = real.findIndex(function (r) { return r.event_id === id; });
     var r = records[i], prevRec = i > 0 ? records[i - 1] : null;
-    if (!r) { ui.detail.innerHTML = "<p class='muted'>This record was deleted from the copy of the log being checked. Restore real data to see it again.</p>"; return; }
+    if (!r) { note("This record was deleted from the copy of the log being checked. Restore real data to see it again."); return; }
     var keys = ["event_id", "seq", "timestamp", "actor_id", "role", "assigned_ward", "room_id", "action", "resource", "incident_id", "key_id", "prev_hash", "record_hash", "signature"];
-    var rows = keys.map(function (k) { return "<div class='row'><dt>" + k + "</dt><dd>" + esc(r[k] === null ? "null" : r[k]) + "</dd></div>"; }).join("");
     var link = i === 0 ? (r.prev_hash === Chain.GENESIS ? "starts the chain (all zeros)" : "does not start from zeros")
       : (r.prev_hash === prevRec.record_hash ? "matches the record before it" : "does not match the record before it");
-    ui.detail.innerHTML = "<dl>" + rows + "<div class='row'><dt>link</dt><dd>" + esc(link) + "</dd></div><div class='row'><dt>recomputed</dt><dd id='recomputed'>checking…</dd></div></dl>";
+    var dl = el("dl");
+    function row(name, value, id2) {
+      var rw = el("div", "row"); rw.appendChild(el("dt", "", name));
+      var dd = el("dd", "", String(value)); if (id2) dd.id = id2;
+      rw.appendChild(dd); dl.appendChild(rw);
+    }
+    keys.forEach(function (k) { row(k, r[k] === null ? "null" : r[k]); });
+    row("link", link); row("recomputed", "checking…", "recomputed");
+    ui.detail.textContent = ""; ui.detail.appendChild(dl);
     if (!cryptoState.ok) { var q = $("recomputed"); if (q) q.textContent = "needs a secure context"; return; }
     Chain.recordHash(r).then(function (h) {
       if (token !== detailToken) return;
@@ -487,7 +509,8 @@
     ui.scrub.style.setProperty("--pct", (v / 6) + "%");
     ui.playLabel.textContent = st.playing ? "Pause" : (st.stage === 6 && p >= 1 ? "Replay" : "Play");
     ui.play.setAttribute("aria-label", ui.playLabel.textContent);
-    ui.playIcon.innerHTML = st.playing ? "<path d='M5 4h4v12H5zM11 4h4v12h-4z' fill='currentColor'/>" : "<path d='M6 4l10 6-10 6V4Z' fill='currentColor'/>";
+    // The icon's <path> is in the page already; only its outline changes, so no markup or SVG namespace is needed.
+    ui.playIcon.firstElementChild.setAttribute("d", st.playing ? "M5 4h4v12H5zM11 4h4v12h-4z" : "M6 4l10 6-10 6V4Z");
     ui.prev.disabled = st.stage === 1 && p === 0; ui.next.disabled = st.stage === 6;
 
     var cur = drawStage();

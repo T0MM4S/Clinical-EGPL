@@ -7,8 +7,11 @@ fetch() and no server-side data. This is build-time tooling only; the shipped pa
 """
 import argparse
 import base64
+import hashlib
 import json
+import re
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -110,6 +113,84 @@ def _parity_fixture() -> dict:
     return {"record": record, "record_hash": _record_hash(record, record["prev_hash"])}
 
 
+_JS_TYPES = ("", "text/javascript", "application/javascript", "module")
+
+
+class _InlineBlocks(HTMLParser):
+    """Collect the exact text of every inline <script> (no src) and <style> block."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.scripts, self.styles = [], []
+        self._open = None            # ("script"|"style", is_wanted, [text pieces])
+
+    def handle_starttag(self, tag, attrs):
+        if tag not in ("script", "style"):
+            return
+        a = {k: (v if v is not None else "") for k, v in attrs}
+        if tag == "script":
+            wanted = "src" not in a and a.get("type", "").strip().lower() in _JS_TYPES
+        else:
+            wanted = True
+        self._open = (tag, wanted, [])
+
+    def handle_data(self, data):
+        if self._open:
+            self._open[2].append(data)
+
+    def handle_endtag(self, tag):
+        if self._open and self._open[0] == tag:
+            kind, wanted, pieces = self._open
+            self._open = None
+            if wanted:
+                (self.scripts if kind == "script" else self.styles).append("".join(pieces))
+
+
+def _csp_hash(text: str) -> str:
+    return "sha256-" + base64.b64encode(hashlib.sha256(text.encode("utf-8")).digest()).decode("ascii")
+
+
+def compute_csp_hashes(html_source: str) -> dict:
+    """CSP hashes for every inline executable <script> and every inline <style> block of a page.
+
+    Returns {"script-src": [...], "style-src": [...]} of `sha256-<base64>` values over the exact text between
+    the tags (CSP hashes the bytes unchanged: no trimming). Scripts loaded by `src`, and non-executable data
+    blocks such as the bundle-data `application/json` block, are never hashed. Order follows the page.
+    """
+    parser = _InlineBlocks()
+    parser.feed(html_source)
+    parser.close()
+    return {"script-src": [_csp_hash(t) for t in parser.scripts], "style-src": [_csp_hash(t) for t in parser.styles]}
+
+
+def csp_policy(hashes: dict) -> str:
+    """The Content-Security-Policy string: fixed locked-down directives plus the computed inline hashes.
+
+    'self' stays in script-src and style-src because the page loads style.css and its .js files as separate
+    same-origin files; hashes alone would block every one of them. There is no 'unsafe-inline' or 'unsafe-eval'.
+    Subresource Integrity is deliberately not used: the files are same-origin and local, so an attacker able to
+    change one could change its integrity attribute in the page just as easily; SRI would add nothing.
+    """
+    def src(kind):
+        return " ".join(["'self'"] + [f"'{h}'" for h in hashes[kind]])
+    return "; ".join([
+        "default-src 'none'", "connect-src 'none'", "base-uri 'none'", "form-action 'none'", "object-src 'none'",
+        "img-src 'self' data:", f"style-src {src('style-src')}", f"script-src {src('script-src')}",
+    ])
+
+
+_CHARSET_META = re.compile(r'<meta\s+charset=["\']?utf-8["\']?\s*/?>', re.I)
+
+
+def _with_csp(page: str) -> str:
+    """Insert the CSP <meta> directly after the charset meta, before any script or stylesheet link."""
+    tag = f'<meta http-equiv="Content-Security-Policy" content="{csp_policy(compute_csp_hashes(page))}">'
+    m = _CHARSET_META.search(page)
+    if not m:
+        raise ValueError("template needs a <meta charset=\"utf-8\"> so the CSP meta can follow it")
+    return page[:m.end()] + "\n" + tag + page[m.end():]
+
+
 def _embed(obj) -> str:
     """JSON that is safe inside a <script> block: '<' and the JS line separators are escaped."""
     text = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
@@ -140,7 +221,7 @@ def build_bundle(checkpoints_dir, output_path, template_path=None) -> None:
         raise ValueError(f"template must contain exactly one {MARKER} marker")
     block = f'<script id="bundle-data" type="application/json">{_embed(bundle)}</script>'
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(template.replace(MARKER, block), encoding="utf-8")
+    output_path.write_text(_with_csp(template.replace(MARKER, block)), encoding="utf-8")
 
 
 def main(argv=None) -> None:
