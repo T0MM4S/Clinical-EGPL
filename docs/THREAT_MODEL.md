@@ -42,6 +42,8 @@ Boundary 2 is the audit log: after it is written, its integrity is checked by `s
 | T11 | Signing key compromised or, as here, public | `keys/dev/INSECURE-ec-p256-private.pem` is committed on purpose so builds are reproducible; the `Signer` interface in `src/signing.py` is where a TPM, HSM or KMS would plug in | none | **Key compromise voids non-repudiation.** Anyone who can read this repository can forge a valid signature, so signatures here prove integrity only against parties without key access. Production custody is simulated, not built. |
 | T12 | Sensor spoofing: a frozen or replayed camera feed, or a blinded camera | `src/extract.py::sensor_flags` flags 15 or more identical frames and a collapse of mean visibility; the anomalies are written to the audit log as `camera_freeze` and `visibility_collapse` events | Repeated Camera Freeze Suggests Replayed Feed; Repeated Visibility Collapse Suggests Sensor Blinding | Only an exactly repeated frame is caught: a replay that keeps its recorded jitter, a slow substitution, or an attacker who also controls the edge device's log all pass. Thresholds are calibrated on synthetic clips. |
 | T13 | Supply chain: the pose model or the Sigma rule pack is swapped, or swapped together with its hash (ATLAS AML.T0010 ML Supply Chain Compromise, a best-fit lab analogy) | `src/manifest.py::verify_model_manifest` runs before the shipped model is read and `src/manifest.py::verify_rulepack_manifest` before any rule is parsed. Each checks the file hash against a manifest **signed with the Phase 4 `Signer`** (signature over the hex SHA-256, rule pack over the canonical JSON of its sorted file list), so rewriting the file, the hash and the manifest's `sha256` still fails the signature. It also fails closed on a missing manifest, a key id outside `trust/key_ids.json`, a changed, deleted or unlisted rule file, and a manifest hash that disagrees with the `MODEL_SHA256` pin. `tests/test_manifest.py` pins each case and a drift test fails if a committed manifest is stale | none | **Same key custody caveat as T11:** the dev key is public, so an attacker who reads the repository can re-sign a swapped file. The trust file is a plain set of key ids; rotation means editing it, and there is no expiry or revocation window. Custom model paths and rule directories are checked only when the caller names a manifest, so the check protects the shipped files, not an arbitrary path. |
+| T14 | Sub-threshold sensor blinding: the camera drops out in short bursts that never reach the collapse run length | `src/extract.py::sensor_flags` flags a collapse only when the 5-frame mean visibility stays under 0.3 for 10 frames in a row | Repeated Visibility Collapse Suggests Sensor Blinding (does not fire on these bursts) | **Accepted residual gap.** In `tests/test_evasion.py`, 30% to 50% of 200 frames at visibility 0 in bursts of at most 9 frames raised no collapse and no rule. The lagging mean means even an 11-frame burst is not flagged; 12 is. The classifier ignores low-visibility frames, so a fall inside a burst goes unseen |
+| T15 | Slow break-glass abuse: overrides paced to stay under the count-per-hour rule | `src/audit.py::log_access_event` records every override | Repeated Break-Glass Access By One Account (does not fire on this pacing) | **Accepted residual gap.** 4 overrides, or 5 spaced 901 s apart, or 20 overrides at 1201 s spacing (6.7 hours) all evaded the rule in `tests/test_evasion.py`; 5 spaced 900 s apart (exactly 3600 s) still fired. A threshold rule cannot see a patient attacker; a per-account daily count or a baseline would be the follow-up |
 
 ## Tamper-evidence scope (read this before relying on the audit log)
 
@@ -97,6 +99,22 @@ Mappings to MITRE ATT&CK and the recommended analyst action live in one place, `
 | `detection-rules/sensor_blinding.yml` | Repeated Visibility Collapse Suggests Sensor Blinding | T1499 Endpoint Denial of Service; ATLAS AML.T0015 Evade ML Model | medium |
 
 The two sensor-plane mappings are best-fit analogies chosen by the lab, not endorsed classifications.
+
+## Evasion Testing Results
+
+Phase 5 built three evasion fixtures (`tests/fixtures/evasion/`) and ran each through the real pipeline: pose
+fixtures through `sensor_flags`, the sensor events into a signed log, then the real `detection-rules/`; the log
+fixture straight into the real rules. Each outcome below was observed first and only then pinned as a test in
+`tests/test_evasion.py`; none was assumed. The raw run output is kept for `docs/PHASE5.md`.
+
+| Technique | What it does | Caught? | Disposition |
+| --- | --- | --- | --- |
+| Jittered replay | Adds +-2 px-equivalent noise (on a 640 px frame) to a frozen feed so no two frames match | **No.** Longest identical run fell from 20 to 1, 0 camera_freeze episodes, no rule fired, on seeds 7, 8 and 9. Noise as small as 0.04 px-equivalents (4-decimal rounding hides 0.03) already evades | Documented, accepted residual gap, already stated in T12 (only an exactly repeated frame is caught). A near-identical-frame test would need a tolerance and real-footage calibration |
+| Sub-threshold visibility drops | Zeroes visibility in bursts of at most 9 frames, covering 30% to 50% of the frames | **No.** 0 collapse episodes, no rule fired; the longest evading burst is 11 frames because the 5-frame mean lags | New entry T14 |
+| Near-miss break-glass | Overrides by one account just under, or paced outside, 5 per hour | **No** for 4 events, for 5 events 901 s apart and for 20 events 1201 s apart; **yes** for 5 events 900 s apart (the hour is inclusive) | New entry T15 |
+
+These results describe this lab's rules on synthetic inputs. They show where a threshold sits, not how a real
+attacker would behave, and no threshold was changed in response: tuning to the fixtures would hide the gap.
 
 ## Out of scope
 
