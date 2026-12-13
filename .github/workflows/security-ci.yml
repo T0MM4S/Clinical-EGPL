@@ -52,6 +52,17 @@ jobs:
         run: |
           pip-audit -r requirements.txt
 
+      # CycloneDX software bill of materials from the pinned runtime dependencies. Evaluated in Phase 5: the
+      # install takes seconds, conflicts with nothing, and the output is a build artifact only (see docs/PHASE5.md).
+      - name: SBOM (CycloneDX)
+        run: |
+          cyclonedx-py requirements requirements.txt --of JSON -o sbom.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.json
+
       # The forbidden names live in a repository secret (or variable) named FORBIDDEN_NAMES, comma or
       # newline separated. They are never written in this file. Fork pull requests cannot read secrets,
       # so the scan is skipped for them; the same check runs on the maintainer's push.

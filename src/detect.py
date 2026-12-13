@@ -60,12 +60,24 @@ def _meta_tamper_event(events: list, broken_at: str) -> Event:
     })
 
 
-def run_sigma_rules(log_path: str, rules_dir: str, checkpoint_path=None) -> list[dict]:
+_UNSET = object()
+REAL_RULES_DIR = Path(__file__).resolve().parent.parent / "detection-rules"
+
+
+def run_sigma_rules(log_path: str, rules_dir: str, checkpoint_path=None, manifest_path=_UNSET) -> list[dict]:
     log_path, rules_dir = Path(log_path), Path(rules_dir)
     if not log_path.is_file():
         raise FileNotFoundError(f"Access log not found: {log_path}")
     if not rules_dir.is_dir():
         raise FileNotFoundError(f"Rules directory not found: {rules_dir}")
+
+    # Supply chain: the shipped rule pack must match its signed manifest before any rule is parsed. Any other
+    # directory (the small fixtures unit tests build) is checked only when the caller names a manifest.
+    is_real = rules_dir.resolve() == REAL_RULES_DIR.resolve()
+    if is_real or manifest_path is not _UNSET:
+        from src.manifest import RULEPACK_MANIFEST_PATH, load_trusted_key_ids, verify_rulepack_manifest
+        verify_rulepack_manifest(str(RULEPACK_MANIFEST_PATH if manifest_path is _UNSET else manifest_path),
+                                 str(rules_dir), load_trusted_key_ids())
 
     try:
         collection = SigmaCollection.load_ruleset([rules_dir])

@@ -26,6 +26,17 @@ VISIBILITY_COLLAPSE_MIN_FRAMES = 10
 VISIBILITY_WINDOW = 5           # trailing mean over this many frames
 
 
+_UNSET = object()
+
+
+def _check_manifest_pin(manifest_path) -> None:
+    """The signed manifest and the MODEL_SHA256 constant are two pins on one file; if they disagree, fail closed."""
+    import json
+    signed = json.loads(Path(manifest_path).read_text(encoding="utf-8"))["sha256"]
+    if signed != MODEL_SHA256:
+        raise ValueError(f"model manifest SHA-256 {signed} does not match the pinned MODEL_SHA256 {MODEL_SHA256}")
+
+
 def verify_model_digest(model_path, expected_sha256: str) -> None:
     """Check the model file exists and its SHA-256 equals expected_sha256.
 
@@ -60,8 +71,17 @@ class PoseLandmarkerDetector:
     bytes, so the file cannot be swapped between the check and the load.
     """
 
-    def __init__(self, model_path: str | None = None):
-        model_path = MODEL_PATH if model_path is None else model_path   # resolved at call time
+    def __init__(self, model_path: str | None = None, manifest_path=_UNSET):
+        default_model = model_path is None
+        model_path = MODEL_PATH if default_model else model_path        # resolved at call time
+        # Supply chain: the shipped model must match the signed manifest before it is read. A custom model path
+        # (tests, experiments) is checked only when the caller names a manifest. Synthetic pose.csv mode and any
+        # injected detector never reach this constructor, so they need no manifest.
+        if default_model or manifest_path is not _UNSET:
+            from src.manifest import MODEL_MANIFEST_PATH, load_trusted_key_ids, verify_model_manifest
+            manifest = MODEL_MANIFEST_PATH if manifest_path is _UNSET else manifest_path
+            verify_model_manifest(str(manifest), str(model_path), load_trusted_key_ids())
+            _check_manifest_pin(manifest)
         model_bytes = _read_verified_bytes(model_path, MODEL_SHA256)
         import mediapipe as mp
         from mediapipe.tasks import python as mp_python

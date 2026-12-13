@@ -1,5 +1,6 @@
 # Tools for security CI and coverage. Runtime pins live in requirements.txt.
 bandit==1.9.4
+cyclonedx-bom==9.0.2
 pip-audit==2.10.1
 pytest==9.2.0
 pytest-cov==7.1.0

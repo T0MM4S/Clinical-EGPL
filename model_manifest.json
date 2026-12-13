@@ -1,0 +1,7 @@
+{
+  "key_id": "dev-ec-p256-01",
+  "model_path": "models/pose_landmarker_lite.task",
+  "sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+  "signature": "b57b92c6d3e92c3655a650ad3a591e19757578c828636cd271262f2f42e57e029fc232f8ade6b1c799638b84a7ba0a230d7edddaf92de1acfa4d85c29e63bf47",
+  "timestamp": "2026-01-01T00:00:00Z"
+}

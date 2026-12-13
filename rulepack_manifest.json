@@ -1,0 +1,31 @@
+{
+  "key_id": "dev-ec-p256-01",
+  "rules": [
+    {
+      "filename": "audit_tamper_or_telemetry_drop.yml",
+      "sha256": "23337fe127cea7ab70393adf6295d7a0ed412cfec4f6543191c16ae444b5ebbd"
+    },
+    {
+      "filename": "break_glass_abuse.yml",
+      "sha256": "52d2a8e774ca6e0e9fcf1001d30826b7d9696b9440d13f26d70aab3bfbf9be5f"
+    },
+    {
+      "filename": "bulk_telemetry_exfiltration.yml",
+      "sha256": "a8201e77b1470d7676a2a21928583a9efc11b0e8955759647d3bf5f867b6a9c3"
+    },
+    {
+      "filename": "camera_freeze_replay.yml",
+      "sha256": "a64533db7ab8f04cf18ade3afa600ebba8f1ab81bedc60628351f3c73d624ea9"
+    },
+    {
+      "filename": "off_ward_access.yml",
+      "sha256": "45ab699a1b47a98fb8ba370270fdc72585adca795a552bf71f12b26842f57b7f"
+    },
+    {
+      "filename": "sensor_blinding.yml",
+      "sha256": "b74082ea25de559d0007ee9897fc42e2a4310bf7acc6dec6b3e9e233b554f927"
+    }
+  ],
+  "signature": "36fd63652d5b6ac1e647b74665aee316376a9575e6bae1d89ed42838d0b36c979a7ad63b46884ee72029c20286cfd62dfb54a5f7bca9e5524166c5c04f96bedd",
+  "timestamp": "2026-01-01T00:00:00Z"
+}
